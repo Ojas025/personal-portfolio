@@ -1,0 +1,22 @@
+[
+    {
+        "cmd": "whoami",
+        "response": "Hi there! I am Ojas Deshpande."
+    },
+    {
+        "cmd": "god",
+        "response": "Virat Kohli."
+    },
+    {
+        "cmd": "help",
+        "response": "Why should i help you?"
+    },
+    {
+        "cmd": "cd github",
+        "response": "Navigating to https://github.com/Ojas025"
+    },
+    {
+        "cmd": "cd linkedin",
+        "response": "Navigating to https://linkedin.com/deshpande-ojas"
+    }
+]
