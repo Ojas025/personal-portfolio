@@ -17,6 +17,7 @@ const DraggableWrapper = ({ id, children, dragHandleSelector }: DraggableWrapper
 
     for (const key in listeners) {
     filteredListeners[key] = (event) => {
+        if (event.target.id === "close-btn") return;
         if ((event.target as Element).closest(dragHandleSelector)) {
         listeners[key]?.(event);
         }
@@ -43,7 +44,7 @@ const DraggableWrapper = ({ id, children, dragHandleSelector }: DraggableWrapper
   }
 
   return (
-    <div ref={setNodeRef} {...filteredListeners} {...attributes} style={style} onPointerCancel={handleDragEnd} onPointerUp={handleDragEnd}>
+    <div ref={setNodeRef} {...filteredListeners} {...attributes} style={style} onPointerCancel={handleDragEnd} onPointerUp={handleDragEnd} tabIndex={-1}>
       {children}
     </div>
   );

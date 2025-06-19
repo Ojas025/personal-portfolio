@@ -18,5 +18,25 @@
     {
         "cmd": "cd linkedin",
         "response": "Navigating to https://linkedin.com/deshpande-ojas"
+    },
+    {
+        "cmd": "cd leetcode",
+        "response": "Navigating to https://leetcode.com/u/Ojas025/"
+    },
+    {
+        "cmd": "theme dark",
+        "response": "Changing theme to dark"
+    },
+    {
+        "cmd": "theme light",
+        "response": "Changing theme to light"
+    },
+    {
+        "cmd": "theme ghost",
+        "response": "Changing theme to ghost"
+    },
+    {
+        "cmd": "theme frozen",
+        "response": "Changing theme to frozen"
     }
 ]

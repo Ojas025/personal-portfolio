@@ -25,6 +25,18 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
-.resizable {
-  resize: both;
+[role="button"][aria-roledescription="draggable"]:focus {
+  outline: none !important;
+  box-shadow: none !important;
+  border: none !important;
+}
+
+.glow-effect {
+  background: radial-gradient(
+    20rem circle at var(--glow-x, 50%) var(--glow-y, 50%),
+    #0d8db8 0%,
+    transparent 50%
+  );
+  opacity: 0.3;
+  transition: opacity 0.3s ease;
 }
