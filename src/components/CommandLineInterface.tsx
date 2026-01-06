@@ -141,7 +141,7 @@ function CommandLineInterface({ setView }: CLIProps) {
   };
 
   return (
-    <div className="h-full w-full absolute top-0 left-0 bg-black/60 overflow-hidden">
+    <div className="h-full w-full absolute top-0 left-0 bg-black/60 overflow-hidden z-51">
       <DraggableWrapper id="cli-window" dragHandleSelector=".draggable">
         <div
           className="h-[80vh] w-[80vw] mx-auto my-12 min-w-[30rem] shadow-black shadow-xl rounded-lg"

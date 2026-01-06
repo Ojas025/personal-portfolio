@@ -7,6 +7,7 @@ import React, { useEffect, useState } from "react";
 
 function Home() {
   const [view, setView] = useState<"cli" | "gui">("gui");
+  const [darkMode, setDarkMode] = useState<boolean>(false);
 
   useEffect(() => {
 
@@ -23,9 +24,33 @@ function Home() {
     return () => removeEventListener("keydown", handleKeyDown);
   });
   
+  useEffect(() => {
+    const savedConfig = localStorage.getItem("theme");
+
+    if (savedConfig === "dark"){
+      setDarkMode(true);
+      document.documentElement.classList.add("dark");
+    }
+
+  }, []);
+
+  const toggleDark = () => {
+    if (darkMode){
+      document.documentElement.classList.remove("dark");
+      localStorage.setItem("theme", "light");
+      setDarkMode(false);
+    }
+    else {
+      document.documentElement.classList.add("dark");
+      localStorage.setItem("theme", "dark");
+      setDarkMode(true);
+    }
+  }
+  
+
   return (
-    <div className="h-screen bg-gray-200 text-black font-mono relative p-4 overflow-hidden">
-        <GraphicalUserInterface setView={setView}/>
+    <div className="h-screen bg-gray-200 dark:bg-black/80 text-black font-mono relative overflow-hidden selection:bg-green-100/60 selection:text-green-900">
+        <GraphicalUserInterface darkMode={darkMode} toggleDarkMode={toggleDark} setView={setView}/>
         <DndContext>
         { (view === "cli") && <CommandLineInterface setView={setView} />}
         </DndContext>

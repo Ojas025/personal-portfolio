@@ -4,12 +4,16 @@
         "response": "Hi there! I am Ojas Deshpande."
     },
     {
-        "cmd": "god",
-        "response": "Virat Kohli."
-    },
-    {
         "cmd": "help",
         "response": "Why should i help you?"
+    },
+    {
+      "cmd":  "gf",
+      "response": "Sam❤️"
+    },
+    {
+      "cmd":  "love",
+      "response": "Sam❤️"
     },
     {
         "cmd": "cd github",

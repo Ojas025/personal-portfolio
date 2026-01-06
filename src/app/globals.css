@@ -40,3 +40,11 @@ body {
   opacity: 0.3;
   transition: opacity 0.3s ease;
 }
+
+.grid-bg {
+  background-color: #ffffff;
+  background-image:
+    linear-gradient(rgba(0,0,0,0.04) 1px, transparent 2px),
+    linear-gradient(90deg, rgba(0,0,0,0.04) 1px, transparent 2px);
+  background-size: 128px 128px;
+}
