@@ -1,15 +1,16 @@
-"use client";
-
+import React from "react";
+import { PopUpButton } from "./PopUpButton";
 import Image from "next/image";
 
-type HeaderProps = {
-  name: string;
-  subheading: string;
-};
+type InfoSectionProps = {
+    name: string,
+    subheading: string,
+    handleClick: () => void
+}
 
-const Info = ({ name, subheading }: HeaderProps) => {
+const InfoSection = ({ name, subheading, handleClick }: InfoSectionProps) => {
   return (
-    <div className="flex flex-col w-full items-center h-full gap-12 font-sans justify-center">
+    <div className="flex justify-center items-center flex-col gap-12 bg-grid">
       <div className="flex gap-12">
         <Image
           className="border-black border-4 shadow-md shadow-black select-none"
@@ -35,7 +36,6 @@ const Info = ({ name, subheading }: HeaderProps) => {
               {"// " + subheading}
             </p>
           </div>
-
         </div>
       </div>
 
@@ -46,8 +46,12 @@ const Info = ({ name, subheading }: HeaderProps) => {
         placeat maiores, natus distinctio quis voluptatum voluptatem dolor vel
         omnis odio sequi saepe.
       </p>
+
+      <PopUpButton size={"lg"} variant={"pink"} onClick={handleClick}>
+        Connect
+      </PopUpButton>
     </div>
   );
 };
 
-export default Info;
+export default InfoSection;

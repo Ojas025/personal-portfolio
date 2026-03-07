@@ -49,7 +49,7 @@ function Home() {
   
 
   return (
-    <div className="h-screen bg-gray-200 dark:bg-black/80 text-black font-mono relative overflow-hidden selection:bg-green-100/60 selection:text-green-900">
+    <div className="h-screen bg-gray-200 dark:text-white dark:bg-black/80 text-black font-mono relative overflow-hidden selection:bg-green-100/60 selection:text-green-900">
         <GraphicalUserInterface darkMode={darkMode} toggleDarkMode={toggleDark} setView={setView}/>
         <DndContext>
         { (view === "cli") && <CommandLineInterface setView={setView} />}

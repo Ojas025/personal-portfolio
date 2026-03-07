@@ -2,7 +2,7 @@ import React from 'react'
 
 const Skills = () => {
   return (
-    <div>Skills</div>
+    <div className='grid-bg h-full w-full'>Skills</div>
   )
 }
 

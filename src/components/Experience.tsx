@@ -2,7 +2,7 @@ import React from 'react'
 
 const Experience = () => {
   return (
-    <div>Experience</div>
+    <div className='grid-bg h-full w-full'>Experience</div>
   )
 }
 

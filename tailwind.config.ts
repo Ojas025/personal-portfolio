@@ -1,13 +1,10 @@
-/** @type {import('tailwindcss').Config} */
-module.exports = {
-  darkMode: ['class'], // <- array format recommended in v4
-  content: [
-    './app/**/*.{js,ts,jsx,tsx}',       // if using App Router
-    './pages/**/*.{js,ts,jsx,tsx}',
-    './components/**/*.{js,ts,jsx,tsx}',
-  ],
+import type { Config } from "tailwindcss";
+
+export default {
+  darkMode: "class",
+  content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}"],
   theme: {
     extend: {},
   },
   plugins: [],
-};
+} satisfies Config;

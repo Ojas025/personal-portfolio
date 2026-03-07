@@ -10,11 +10,13 @@ const buttonVariants = cva(
         ghost: "text-sky-300 bg-slate-800 border-slate-800",
         link: "text-blue-700 bg-white",
         danger: "bg-white text-red-600 border-red-600",
+        green: "bg-green-100/60",
+        pink: "bg-violet-100"
       },
       size: {
         default: "h-9 px-4 py-2",
-        sm: "text-sm h-9 px-3",
-        lg: "text-lg h-10 px-6",
+        sm: "text-sm h-9 px-4",
+        lg: "text-lg h-12 w-36 px-1",
       },
     },
     defaultVariants: {
@@ -45,7 +47,7 @@ export const PopUpButton = ({
     const shadowClass = shadowBorderVariants[variant] || "border-black";
 
     return (
-  <div className="relative w-28 h-9">
+  <div className="relative w-36 h-12">
     <div className={cn(
           "w-full h-full border-b-6 border-r-6 absolute top-1 left-1.5 pointer-events-none",
           shadowClass
