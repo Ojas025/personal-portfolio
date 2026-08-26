@@ -62,21 +62,19 @@ const HarnessInput = ({ onCommand, onToggleTheme }: HarnessInputProps) => {
   return (
     <section
       aria-label="command harness"
-      className="w-full border-2 border-black bg-white shadow-[6px_6px_0_0_rgba(0,0,0,1)] dark:border-white/30 dark:bg-neutral-900 dark:shadow-[6px_6px_0_0_rgba(0,0,0,0.9)]"
+      className="w-full border-2 border-black bg-white shadow-[6px_6px_0_0_rgba(0,0,0,1)]"
     >
       {/* Suggestion list — visible while composing a /command */}
       {showSuggestions && (
-        <ul className="border-b border-gray-300 dark:border-white/20">
+        <ul className="border-b border-gray-300">
           {matches.map((cmd, i) => (
             <li key={cmd.name}>
               <button
                 type="button"
                 onMouseEnter={() => setSelected(i)}
                 onClick={() => execute(cmd.name)}
-                className={`flex w-full items-center gap-3 px-4 py-2 text-left font-mono text-sm ${
-                  i === selected
-                    ? "bg-green-100/60 text-green-900"
-                    : "text-black dark:text-gray-200"
+                className={`flex w-full items-center gap-3 px-4 py-2 text-left text-sm ${
+                  i === selected ? "bg-green-100/60 text-green-900" : "text-black"
                 }`}
               >
                 <span className="font-bold">{cmd.name}</span>
@@ -89,7 +87,7 @@ const HarnessInput = ({ onCommand, onToggleTheme }: HarnessInputProps) => {
 
       {/* Prompt row */}
       <div className="flex items-center gap-2 px-4 py-3">
-        <span className="select-none font-mono text-sm text-pink-600 dark:text-pink-400">❯</span>
+        <span className="select-none text-sm text-pink-600">❯</span>
         <input
           ref={inputRef}
           value={value}
@@ -100,19 +98,13 @@ const HarnessInput = ({ onCommand, onToggleTheme }: HarnessInputProps) => {
           onKeyDown={handleKeyDown}
           placeholder="/ type a command…"
           aria-label="harness input"
-          className="w-full bg-transparent font-mono text-sm outline-none placeholder:text-gray-400 dark:text-gray-100"
+          className="w-full bg-transparent text-sm outline-none placeholder:text-gray-400"
           autoComplete="off"
           spellCheck={false}
         />
       </div>
 
-      <StatusBar
-        mode="plan"
-        model="ox-alpha"
-        effort="medium"
-        usedTokens={usedTokens}
-        totalTokens={CONTEXT_WINDOW}
-      />
+      <StatusBar usedTokens={usedTokens} totalTokens={CONTEXT_WINDOW} />
     </section>
   );
 };
