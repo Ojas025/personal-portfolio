@@ -62,7 +62,7 @@ const HarnessInput = ({ onCommand, onToggleTheme }: HarnessInputProps) => {
   return (
     <section
       aria-label="command harness"
-      className="w-full border-t-2 border-black bg-white dark:border-white/20 dark:bg-black/60"
+      className="w-full border-2 border-black bg-white shadow-[6px_6px_0_0_rgba(0,0,0,1)] dark:border-white/30 dark:bg-neutral-900 dark:shadow-[6px_6px_0_0_rgba(0,0,0,0.9)]"
     >
       {/* Suggestion list — visible while composing a /command */}
       {showSuggestions && (
@@ -89,7 +89,7 @@ const HarnessInput = ({ onCommand, onToggleTheme }: HarnessInputProps) => {
 
       {/* Prompt row */}
       <div className="flex items-center gap-2 px-4 py-3">
-        <span className="select-none font-mono text-sm text-green-700">❯</span>
+        <span className="select-none font-mono text-sm text-pink-600 dark:text-pink-400">❯</span>
         <input
           ref={inputRef}
           value={value}

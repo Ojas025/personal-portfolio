@@ -25,19 +25,18 @@ const AboutMe = ({ name, subheading, isInfo, onToggleInfo, onToggleTheme }: Abou
 
   return (
     <div className="flex h-screen w-full flex-col grid-bg font-sans">
-      <div className="flex flex-1 items-start justify-center px-8 pt-16 sm:justify-start sm:px-24">
+      <div className="flex flex-1 items-start justify-start px-10 pt-24 sm:px-20 lg:px-32">
         {isInfo ? (
-          <InfoSection
-            name={name}
-            subheading={subheading}
-            handleClick={onToggleInfo}
-          />
+          <InfoSection name={name} subheading={subheading} />
         ) : (
           <ConnectSection />
         )}
       </div>
 
-      <HarnessInput onCommand={handleCommand} onToggleTheme={onToggleTheme} />
+      {/* Inset from the viewport edge so the harness floats above the bottom. */}
+      <div className="px-6 pb-16 sm:px-16 lg:px-40">
+        <HarnessInput onCommand={handleCommand} onToggleTheme={onToggleTheme} />
+      </div>
     </div>
   );
 };
