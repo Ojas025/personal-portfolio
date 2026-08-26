@@ -6,7 +6,6 @@ import AboutMe from "./AboutMe";
 import CommandPanel, { type PanelAction } from "./harness/CommandPanel";
 
 interface GUIProps {
-  setView: React.Dispatch<React.SetStateAction<"cli" | "gui">>;
   darkMode: boolean;
   toggleDarkMode: () => void;
 }
