@@ -4,4 +4,7 @@ export interface StatusBarProps {
   effort: string;
   usedTokens: number;
   totalTokens: number;
+  onCycleMode: () => void;
+  onCycleModel: () => void;
+  onCycleEffort: () => void;
 }

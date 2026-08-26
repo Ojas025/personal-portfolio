@@ -1,7 +1,14 @@
 "use client";
 
 import React, { useMemo, useRef, useState } from "react";
-import { estimateTokens, matchCommands } from "@/lib/harness";
+import {
+  EFFORTS,
+  MODELS,
+  MODES,
+  cycleIndex,
+  estimateTokens,
+  matchCommands,
+} from "@/lib/harness";
 import StatusBar from "./StatusBar";
 
 export interface HarnessInputProps {
@@ -16,25 +23,51 @@ const CONTEXT_WINDOW = 200_000;
 
 /**
  * Home-page harness input: prompt row + suggestions + mock status bar.
- * Mouse/touch first (clickable suggestions); keyboard works via focus + Enter.
+ * Owns the mode/model/effort state so slash commands ("/effort high")
+ * and status-bar chip clicks drive the same values.
  */
 const HarnessInput = ({ onCommand, onToggleTheme }: HarnessInputProps) => {
   const [value, setValue] = useState<string>("");
   const [selected, setSelected] = useState<number>(0);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
-  // WHY: derive matches instead of storing them — single source of truth is the input value.
+  const [modeIdx, setModeIdx] = useState<number>(0);
+  const [effortIdx, setEffortIdx] = useState<number>(1);
+  const [modelIdx, setModelIdx] = useState<number>(0);
+
+  // Split "effort high" -> cmd="effort", args=["high"]; matching uses the word only.
+  const { cmdPart, args } = useMemo(() => {
+    const parts = value.startsWith("/") ? value.slice(1).trim().split(/\s+/) : [];
+    return { cmdPart: parts[0] ?? "", args: parts.slice(1) };
+  }, [value]);
+
   const matches = useMemo(
-    () => (value.startsWith("/") ? matchCommands(value.slice(1)) : []),
-    [value],
+    () => (value.startsWith("/") ? matchCommands(cmdPart) : []),
+    [value, cmdPart],
   );
   const showSuggestions = value.startsWith("/") && matches.length > 0;
 
-  const execute = (name: string) => {
-    if (name === "/theme") {
-      onToggleTheme?.();
-    } else {
-      onCommand(name);
+  /** Executes a command by name; toggle commands accept an optional exact value. */
+  const execute = (name: string, extraArgs: string[] = []) => {
+    const arg = (extraArgs[0] ?? "").toLowerCase();
+    switch (name) {
+      case "/theme":
+        onToggleTheme?.();
+        break;
+      case "/connect":
+        onCommand(name);
+        break;
+      case "/mode":
+        setModeIdx((prev) => cycleIndex(MODES, prev, arg));
+        break;
+      case "/effort":
+        setEffortIdx((prev) => cycleIndex(EFFORTS, prev, arg));
+        break;
+      case "/model":
+        setModelIdx((prev) => cycleIndex(MODELS, prev, arg));
+        break;
+      default:
+        break;
     }
     setValue("");
     setSelected(0);
@@ -51,7 +84,7 @@ const HarnessInput = ({ onCommand, onToggleTheme }: HarnessInputProps) => {
       setSelected((prev) => (prev - 1 + matches.length) % matches.length);
     } else if (e.key === "Enter") {
       e.preventDefault();
-      execute(matches[selected].name);
+      execute("/" + cmdPart, args);
     } else if (e.key === "Escape") {
       setValue("");
     }
@@ -72,7 +105,7 @@ const HarnessInput = ({ onCommand, onToggleTheme }: HarnessInputProps) => {
               <button
                 type="button"
                 onMouseEnter={() => setSelected(i)}
-                onClick={() => execute(cmd.name)}
+                onClick={() => execute(cmd.name, args)}
                 className={`flex w-full items-center gap-3 px-4 py-2 text-left text-sm ${
                   i === selected ? "bg-green-100/60 text-green-900" : "text-black"
                 }`}
@@ -86,8 +119,8 @@ const HarnessInput = ({ onCommand, onToggleTheme }: HarnessInputProps) => {
       )}
 
       {/* Prompt row */}
-      <div className="flex items-center gap-2 px-4 py-3">
-        <span className="select-none text-sm text-pink-600">❯</span>
+      <div className="flex items-center gap-2 px-4 py-5">
+        <span className="select-none text-base text-pink-600">❯</span>
         <input
           ref={inputRef}
           value={value}
@@ -98,13 +131,22 @@ const HarnessInput = ({ onCommand, onToggleTheme }: HarnessInputProps) => {
           onKeyDown={handleKeyDown}
           placeholder="/ type a command…"
           aria-label="harness input"
-          className="w-full bg-transparent text-sm outline-none placeholder:text-gray-400"
+          className="w-full bg-transparent text-base outline-none placeholder:text-gray-400"
           autoComplete="off"
           spellCheck={false}
         />
       </div>
 
-      <StatusBar usedTokens={usedTokens} totalTokens={CONTEXT_WINDOW} />
+      <StatusBar
+        usedTokens={usedTokens}
+        totalTokens={CONTEXT_WINDOW}
+        mode={MODES[modeIdx]}
+        effort={EFFORTS[effortIdx]}
+        model={MODELS[modelIdx]}
+        onCycleMode={() => setModeIdx((prev) => cycleIndex(MODES, prev))}
+        onCycleEffort={() => setEffortIdx((prev) => cycleIndex(EFFORTS, prev))}
+        onCycleModel={() => setModelIdx((prev) => cycleIndex(MODELS, prev))}
+      />
     </section>
   );
 };
