@@ -3,6 +3,12 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  /* Site accent palette — the ONLY accent colors used anywhere.
+     Swap these hexes to retune every colored element at once. */
+  --accent-purple: #6b4caf;
+  --accent-green: #16a34a;
+  --accent-yellow: #eab308;
+  --accent-orange: #ea580c;
 }
 
 @theme inline {

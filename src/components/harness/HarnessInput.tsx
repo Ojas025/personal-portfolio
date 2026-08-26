@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   EFFORTS,
   MODELS,
@@ -53,6 +53,11 @@ const HarnessInput = ({ onCommand, onToggleTheme, onSend }: HarnessInputProps) =
 
   const [picker, setPicker] = useState<PickerKind | null>(null);
   const [pickerSel, setPickerSel] = useState<number>(0);
+
+  // Auto-focus so typing immediately lands in the harness.
+  useEffect(() => {
+    inputRef.current?.focus();
+  }, []);
 
   // Split "effort high" -> cmd="effort", args=["high"]; matching uses the word only.
   const { cmdPart, args } = useMemo(() => {
@@ -108,6 +113,24 @@ const HarnessInput = ({ onCommand, onToggleTheme, onSend }: HarnessInputProps) =
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    // Global shortcuts (work regardless of picker/suggestion state):
+    // Shift+Tab cycles mode; Shift+ArrowUp/Down cycle effort.
+    if (e.shiftKey && e.key === "Tab") {
+      e.preventDefault();
+      setModeIdx((prev) => cycleIndex(MODES, prev));
+      return;
+    }
+    if (e.shiftKey && e.key === "ArrowUp") {
+      e.preventDefault();
+      setEffortIdx((prev) => cycleIndex(EFFORTS, prev));
+      return;
+    }
+    if (e.shiftKey && e.key === "ArrowDown") {
+      e.preventDefault();
+      setEffortIdx((prev) => cycleIndex(EFFORTS, prev));
+      return;
+    }
+
     if (picker) {
       const values = PICKER_VALUES[picker];
       if (e.key === "ArrowDown") {
@@ -156,7 +179,7 @@ const HarnessInput = ({ onCommand, onToggleTheme, onSend }: HarnessInputProps) =
   return (
     <section
       aria-label="command harness"
-      className="w-full border-2 border-black border-l-4 border-l-green-500 bg-white shadow-[6px_6px_0_0_rgba(0,0,0,1)]"
+      className="w-full border-2 border-black bg-[color-mix(in_srgb,var(--accent-yellow)_14%,white)] shadow-[6px_6px_0_0_rgba(0,0,0,1)]"
     >
       {/* Suggestion list — visible while composing a /command */}
       {showSuggestions && (
@@ -205,7 +228,7 @@ const HarnessInput = ({ onCommand, onToggleTheme, onSend }: HarnessInputProps) =
 
       {/* Prompt row */}
       <div className="flex items-center gap-2 px-4 py-5">
-        <span className="select-none text-base text-green-500">❯</span>
+        <span className="select-none text-lg text-[var(--accent-orange)]">❯</span>
         <input
           ref={inputRef}
           value={value}
@@ -216,7 +239,7 @@ const HarnessInput = ({ onCommand, onToggleTheme, onSend }: HarnessInputProps) =
           onKeyDown={handleKeyDown}
           placeholder="/ type a command…"
           aria-label="harness input"
-          className="w-full bg-transparent text-base outline-none placeholder:text-gray-400"
+          className="w-full bg-transparent text-lg outline-none placeholder:text-gray-400"
           autoComplete="off"
           spellCheck={false}
         />
