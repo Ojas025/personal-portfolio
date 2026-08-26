@@ -90,7 +90,7 @@ const AboutMe = ({ name, subheading, isInfo, onToggleInfo, onToggleTheme }: Abou
 
       {/* Main screen: shrinks to the right while the sidebar pushes in. */}
       <div className="relative flex min-w-0 flex-1">
-        {activeIdx === 0 && <CurrentlyStrip />}
+        <CurrentlyStrip />
 
         {/* Snap container: each child section is exactly one viewport tall. */}
         <main
@@ -124,25 +124,23 @@ const AboutMe = ({ name, subheading, isInfo, onToggleInfo, onToggleTheme }: Abou
         </main>
       </div>
 
-      {/* Floating dock, bottom-right: ABOUT page only. Sent messages stack
-          directly on top of the harness card and nowhere else. The stack
-          clips at its top (max-h + overflow-hidden) so only recent
+      {/* Floating dock, bottom-right: persistent across all sections.
+          Sent messages stack directly on top of the harness card. The
+          stack clips at its top (max-h + overflow-hidden) so only recent
           messages stay visible. */}
-      {activeIdx === 0 && (
-        <div className="fixed bottom-5 right-5 z-30 flex w-[24rem] max-w-[calc(100vw-2.5rem)] flex-col">
-          <div className="flex max-h-[45vh] flex-col justify-end gap-2 overflow-hidden pb-2">
-            {messages.map((m) => (
-              <MessageCard key={m.id} text={m.text} />
-            ))}
-          </div>
-
-          <HarnessInput
-            onCommand={handleCommand}
-            onToggleTheme={onToggleTheme}
-            onSend={handleSend}
-          />
+      <div className="fixed bottom-5 right-5 z-30 flex w-[24rem] max-w-[calc(100vw-2.5rem)] flex-col">
+        <div className="flex max-h-[45vh] flex-col justify-end gap-2 overflow-hidden pb-2">
+          {messages.map((m) => (
+            <MessageCard key={m.id} text={m.text} />
+          ))}
         </div>
-      )}
+
+        <HarnessInput
+          onCommand={handleCommand}
+          onToggleTheme={onToggleTheme}
+          onSend={handleSend}
+        />
+      </div>
     </div>
   );
 };
