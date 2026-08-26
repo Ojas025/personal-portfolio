@@ -1,8 +1,10 @@
 "use client";
 
+import { useRef, useState } from "react";
 import InfoSection from "./InfoSection";
 import ConnectSection from "./ConnectSection";
 import HarnessInput from "./harness/HarnessInput";
+import MessageCard from "./harness/MessageCard";
 
 export interface AboutMeProps {
   name: string;
@@ -13,21 +15,43 @@ export interface AboutMeProps {
   onToggleTheme?: () => void;
 }
 
+interface SentMessage {
+  id: number;
+  text: string;
+}
+
+// Hard cap on retained messages; the clip container hides anything beyond
+// the visible zone, so this only bounds memory — never the layout.
+const MAX_MESSAGES = 8;
+
 /**
- * Hero page: identity block top-left (per spec), harness docked bottom.
- * Layout is a full-height column so the harness never scrolls away.
+ * Hero page: identity block top-left (per spec), sent messages stacked
+ * above the harness docked at the bottom.
+ *
+ * WHY the hero has no flex-1: it keeps its natural height and never
+ * reflows when messages appear/disappear. The message zone is
+ * bottom-anchored and overflow-hidden so old messages truncate at the
+ * top edge instead of pushing content around.
  */
 const AboutMe = ({ name, subheading, isInfo, onToggleInfo, onToggleTheme }: AboutMeProps) => {
+  const [messages, setMessages] = useState<SentMessage[]>([]);
+  const nextId = useRef<number>(0);
+
   // Maps harness commands onto behaviors that exist today.
   const handleCommand = (command: string) => {
     if (command === "/connect" && isInfo) onToggleInfo();
+  };
+
+  const handleSend = (text: string) => {
+    nextId.current += 1;
+    setMessages((prev) => [...prev.slice(-(MAX_MESSAGES - 1)), { id: nextId.current, text }]);
   };
 
   return (
     <div className="flex h-screen w-full flex-col grid-bg font-sans">
       {/* Shared edge: hero and harness use identical padding so their left
           borders always line up, regardless of viewport width. */}
-      <div className="flex flex-1 items-start justify-start px-6 pt-24 sm:px-16 lg:px-40">
+      <div className="px-6 pt-24 sm:px-16 lg:px-40">
         {isInfo ? (
           <InfoSection name={name} subheading={subheading} />
         ) : (
@@ -35,8 +59,22 @@ const AboutMe = ({ name, subheading, isInfo, onToggleInfo, onToggleTheme }: Abou
         )}
       </div>
 
+      {/* Message zone: fills leftover space, anchors cards to its bottom,
+          clips overflow at the top so only on-screen messages remain. */}
+      <div className="relative min-h-0 flex-1 px-6 pt-4 sm:px-16 lg:px-40">
+        <div className="absolute inset-0 flex flex-col justify-end gap-3 overflow-hidden px-6 pb-3 sm:px-16 lg:px-40">
+          {messages.map((m) => (
+            <MessageCard key={m.id} text={m.text} />
+          ))}
+        </div>
+      </div>
+
       <div className="px-6 pb-16 sm:px-16 lg:px-40">
-        <HarnessInput onCommand={handleCommand} onToggleTheme={onToggleTheme} />
+        <HarnessInput
+          onCommand={handleCommand}
+          onToggleTheme={onToggleTheme}
+          onSend={handleSend}
+        />
       </div>
     </div>
   );

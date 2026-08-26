@@ -16,6 +16,8 @@ export interface HarnessInputProps {
   onCommand: (name: string) => void;
   /** Optional hook so parents can wire theme toggling without leaking state here. */
   onToggleTheme?: () => void;
+  /** Called with plain (non-slash) text on Enter — the "send a message" path. */
+  onSend?: (text: string) => void;
 }
 
 const BASE_TOKENS = 512;
@@ -95,7 +97,7 @@ const HarnessInput = ({ onCommand, onToggleTheme }: HarnessInputProps) => {
   return (
     <section
       aria-label="command harness"
-      className="w-full border-2 border-black bg-white shadow-[6px_6px_0_0_rgba(0,0,0,1)]"
+      className="w-full border-2 bg-white shadow-[6px_6px_0_0_rgba(0,0,0,1)]"
     >
       {/* Suggestion list — visible while composing a /command */}
       {showSuggestions && (
