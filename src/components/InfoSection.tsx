@@ -15,13 +15,13 @@ const InfoSection = ({ name, subheading }: InfoSectionProps) => {
   return (
     <div className="flex flex-col gap-10">
       <SelectionFrame rotate={-1.2} color="orange">
-        <p className="min-w-[12ch] px-4 py-3 text-7xl font-bold select-none">
+        <p className="min-w-[12ch] px-5 py-3 text-8xl font-black leading-none tracking-tight select-none sm:text-9xl">
           {name}
         </p>
       </SelectionFrame>
 
       <SelectionFrame rotate={0.8} color="blue">
-        <p className="w-max px-4 py-2 text-3xl text-gray-500 select-none">
+        <p className="w-max px-5 py-2 text-4xl font-bold tracking-tight text-gray-600 select-none">
           {"// " + subheading}
         </p>
       </SelectionFrame>
