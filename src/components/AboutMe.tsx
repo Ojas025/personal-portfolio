@@ -60,9 +60,11 @@ const AboutMe = ({ name, subheading, isInfo, onToggleInfo, onToggleTheme }: Abou
       </div>
 
       {/* Message zone: fills leftover space, anchors cards to its bottom,
-          clips overflow at the top so only on-screen messages remain. */}
-      <div className="relative min-h-0 flex-1 px-6 pt-4 sm:px-16 lg:px-40">
-        <div className="absolute inset-0 flex flex-col justify-end gap-3 overflow-hidden px-6 pb-3 sm:px-16 lg:px-40">
+          clips overflow at the top so only on-screen messages remain.
+          Padding lives only on the inner stack (absolute children ignore
+          the parent's padding box) so cards align with the input edge. */}
+      <div className="relative min-h-0 flex-1">
+        <div className="absolute inset-0 flex flex-col justify-end gap-3 overflow-hidden px-6 pb-3 pt-4 sm:px-16 lg:px-40">
           {messages.map((m) => (
             <MessageCard key={m.id} text={m.text} />
           ))}
