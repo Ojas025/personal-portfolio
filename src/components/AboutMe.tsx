@@ -96,23 +96,21 @@ const AboutMe = ({ name, subheading, isInfo, onToggleInfo, onToggleTheme }: Abou
 
         {/* Message zone: fills leftover space, anchors cards to its bottom,
             clips overflow at the top so only on-screen messages remain.
-            Padding lives only on the inner stack (absolute children ignore
-            the parent's padding box) so cards align with the input edge. */}
+            Right padding on large screens keeps cards clear of the
+            floating harness docked bottom-right. */}
         <div className="relative min-h-0 flex-1">
-          <div className="absolute inset-0 flex flex-col justify-end gap-4 overflow-hidden px-6 pb-6 pt-28 sm:px-16 lg:px-40">
+          <div className="absolute inset-0 flex flex-col justify-end gap-4 overflow-hidden px-6 pb-6 pt-28 sm:px-16 lg:pr-[25rem] lg:pl-40">
             {messages.map((m) => (
               <MessageCard key={m.id} text={m.text} />
             ))}
           </div>
         </div>
 
-        <div className="px-6 pb-16 sm:px-16 lg:px-40">
-          <HarnessInput
-            onCommand={handleCommand}
-            onToggleTheme={onToggleTheme}
-            onSend={handleSend}
-          />
-        </div>
+        <HarnessInput
+          onCommand={handleCommand}
+          onToggleTheme={onToggleTheme}
+          onSend={handleSend}
+        />
       </div>
     </div>
   );

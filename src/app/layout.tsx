@@ -19,7 +19,7 @@ const geistMono = Geist_Mono({
 
 // Display face for big headings — chunky poster lettering (PORTFOLIO style).
 const archivoBlack = Archivo_Black({
-  variable: "--font-display",
+  variable: "--font-archivo",
   weight: "400",
   subsets: ["latin"],
 });
