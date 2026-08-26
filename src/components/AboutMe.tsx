@@ -7,6 +7,7 @@ import ConnectSection from "./ConnectSection";
 import HarnessInput from "./harness/HarnessInput";
 import MessageCard from "./harness/MessageCard";
 import FileSidebar from "./sidebar/FileSidebar";
+import CurrentlyStrip from "./CurrentlyStrip";
 
 export interface AboutMeProps {
   name: string;
@@ -79,6 +80,8 @@ const AboutMe = ({ name, subheading, isInfo, onToggleInfo, onToggleTheme }: Abou
         >
           <FiMenu size={20} />
         </button>
+
+        <CurrentlyStrip />
 
         {/* Shared edge: hero and harness use identical padding so their left
             borders always line up, regardless of viewport width. */}
