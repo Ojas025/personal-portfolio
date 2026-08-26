@@ -37,7 +37,8 @@ const SelectionFrame = ({
   const accent = frameVar[color];
   const handleBase = "absolute h-2.5 w-2.5 border";
   return (
-    <span className="relative inline-block">
+    <span className="relative inline-block w-fit">
+      {/* w-fit: shrink to content even inside stretch-parents (flex-col etc.) */}
       {/* The frame floats behind/around the content, tilted off-axis */}
       <span
         aria-hidden
