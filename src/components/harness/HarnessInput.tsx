@@ -9,14 +9,13 @@ import {
   estimateTokens,
   matchCommands,
 } from "@/lib/harness";
-import StatusBar from "./StatusBar";
 
 export interface HarnessInputProps {
   /** Called with the executed command name, e.g. "/connect". */
   onCommand: (name: string) => void;
   /** Optional hook so parents can wire theme toggling without leaking state here. */
   onToggleTheme?: () => void;
-  /** Called with plain (non-slash) text on Enter — the "send a message" path. */
+  /** Called with plain (non-slash) text on submit — the "send a message" path. */
   onSend?: (text: string) => void;
 }
 
@@ -36,11 +35,16 @@ const PICKER_COMMANDS: Record<string, PickerKind> = {
   "/effort": "effort",
 };
 
+/** Compact token count: 512 -> "512", 12345 -> "12k". */
+const formatTokens = (n: number): string =>
+  n >= 1000 ? `${Math.round(n / 1000)}k` : `${n}`;
+
 /**
- * Home-page harness input: prompt row + suggestions + mock status bar.
- * Owns the mode/model/effort state so slash commands ("/effort high")
- * and status-bar chip clicks drive the same values; a bare toggle
- * command ("/model") opens an inline value picker instead of cycling.
+ * Compact floating harness, docked to the side of the screen (not a
+ * full-width bar). Prompt + explicit [↵] submit + one-line status.
+ * Owns the mode/model/effort state so slash commands and status
+ * chip clicks drive the same values; a bare toggle command opens
+ * an inline value picker.
  */
 const HarnessInput = ({ onCommand, onToggleTheme, onSend }: HarnessInputProps) => {
   const [value, setValue] = useState<string>("");
@@ -90,12 +94,10 @@ const HarnessInput = ({ onCommand, onToggleTheme, onSend }: HarnessInputProps) =
       onCommand(name);
     } else if (PICKER_COMMANDS[name]) {
       const kind = PICKER_COMMANDS[name];
-      const values = PICKER_VALUES[kind];
-      const idx = values.indexOf(arg);
+      const idx = PICKER_VALUES[kind].indexOf(arg);
       if (idx !== -1) {
         applyIndex(kind, idx);
       } else {
-        // No (or invalid) value: show the chooser instead of blind-cycling.
         setPickerSel(currentIndex(kind));
         setPicker(kind);
       }
@@ -110,6 +112,18 @@ const HarnessInput = ({ onCommand, onToggleTheme, onSend }: HarnessInputProps) =
     applyIndex(picker, idx);
     setPicker(null);
     inputRef.current?.focus();
+  };
+
+  /** Shared submit path for the [↵] button and the Enter key. */
+  const submit = () => {
+    if (picker) {
+      choosePicked(pickerSel);
+    } else if (showSuggestions) {
+      execute("/" + cmdPart, args);
+    } else if (value.trim()) {
+      onSend?.(value.trim());
+      setValue("");
+    }
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -190,12 +204,12 @@ const HarnessInput = ({ onCommand, onToggleTheme, onSend }: HarnessInputProps) =
                 type="button"
                 onMouseEnter={() => setSelected(i)}
                 onClick={() => execute(cmd.name, args)}
-                className={`flex w-full items-center gap-3 px-4 py-2 text-left text-sm ${
+                className={`flex w-full items-center gap-2 px-3 py-1.5 text-left text-xs ${
                   i === selected ? "bg-green-100/60 text-green-900" : "text-black"
                 }`}
               >
                 <span className="font-bold">{cmd.name}</span>
-                <span className="text-gray-500">{cmd.description}</span>
+                <span className="truncate text-gray-500">{cmd.description}</span>
               </button>
             </li>
           ))}
@@ -213,12 +227,12 @@ const HarnessInput = ({ onCommand, onToggleTheme, onSend }: HarnessInputProps) =
                   type="button"
                   onMouseEnter={() => setPickerSel(i)}
                   onClick={() => choosePicked(i)}
-                  className={`flex w-full items-center justify-between px-4 py-2 text-left text-sm ${
+                  className={`flex w-full items-center justify-between px-3 py-1.5 text-left text-xs ${
                     i === pickerSel ? "bg-green-100/60 text-green-900" : "text-black"
                   }`}
                 >
                   <span className={isCurrent ? "font-bold" : ""}>{val}</span>
-                  {isCurrent && <span className="text-xs text-gray-500">current</span>}
+                  {isCurrent && <span className="text-[10px] text-gray-500">current</span>}
                 </button>
               </li>
             );
@@ -227,8 +241,8 @@ const HarnessInput = ({ onCommand, onToggleTheme, onSend }: HarnessInputProps) =
       )}
 
       {/* Prompt row */}
-      <div className="flex items-center gap-2 px-4 py-5">
-        <span className="select-none text-lg text-[var(--accent-orange)]">❯</span>
+      <div className="flex items-center gap-2 px-3 py-2.5">
+        <span className="select-none text-sm text-[var(--accent-orange)]">❯</span>
         <input
           ref={inputRef}
           value={value}
@@ -237,24 +251,53 @@ const HarnessInput = ({ onCommand, onToggleTheme, onSend }: HarnessInputProps) =
             setSelected(0);
           }}
           onKeyDown={handleKeyDown}
-          placeholder="/ type a command…"
+          placeholder="/ command or message…"
           aria-label="harness input"
-          className="w-full bg-transparent text-lg outline-none placeholder:text-gray-400"
+          className="w-full bg-transparent text-sm outline-none placeholder:text-gray-400"
           autoComplete="off"
           spellCheck={false}
         />
       </div>
 
-      <StatusBar
-        usedTokens={usedTokens}
-        totalTokens={CONTEXT_WINDOW}
-        mode={MODES[modeIdx]}
-        effort={EFFORTS[effortIdx]}
-        model={MODELS[modelIdx]}
-        onCycleMode={() => setModeIdx((prev) => cycleIndex(MODES, prev))}
-        onCycleEffort={() => setEffortIdx((prev) => cycleIndex(EFFORTS, prev))}
-        onCycleModel={() => setModelIdx((prev) => cycleIndex(MODELS, prev))}
-      />
+      {/* Action + status row */}
+      <div className="flex items-center gap-3 border-t border-gray-300 px-3 py-1.5 text-[11px] select-none">
+        <button
+          type="button"
+          onClick={submit}
+          title="Submit (Enter)"
+          aria-label="submit"
+          className="cursor-pointer border border-black bg-white px-1.5 py-0.5 font-bold hover:bg-green-100/60"
+        >
+          ↵
+        </button>
+        <button
+          type="button"
+          onClick={() => setModeIdx((prev) => cycleIndex(MODES, prev))}
+          title="Mode (Shift+Tab)"
+          className="cursor-pointer font-bold text-[var(--accent-purple)] hover:opacity-70"
+        >
+          ● {MODES[modeIdx]}
+        </button>
+        <button
+          type="button"
+          onClick={() => setModelIdx((prev) => cycleIndex(MODELS, prev))}
+          title="Model (or /model)"
+          className="cursor-pointer text-neutral-700 hover:opacity-70"
+        >
+          model: {MODELS[modelIdx]}
+        </button>
+        <button
+          type="button"
+          onClick={() => setEffortIdx((prev) => cycleIndex(EFFORTS, prev))}
+          title="Effort (Shift+↑/↓)"
+          className="cursor-pointer text-neutral-700 hover:opacity-70"
+        >
+          eff: {EFFORTS[effortIdx]}
+        </button>
+        <span className="ml-auto tabular-nums text-neutral-700">
+          ctx: {formatTokens(usedTokens)}/{CONTEXT_WINDOW / 1000}k
+        </span>
+      </div>
     </section>
   );
 };

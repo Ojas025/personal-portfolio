@@ -94,19 +94,16 @@ const AboutMe = ({ name, subheading, isInfo, onToggleInfo, onToggleTheme }: Abou
           )}
         </div>
 
-        {/* Message zone: fills leftover space, anchors cards to its bottom,
-            clips overflow at the top so only on-screen messages remain.
-            Padding lives only on the inner stack (absolute children ignore
-            the parent's padding box) so cards align with the input edge. */}
-        <div className="relative min-h-0 flex-1">
-          <div className="absolute inset-0 flex flex-col justify-end gap-4 overflow-hidden px-6 pb-6 pt-28 sm:px-16 lg:px-40">
+        {/* Floating dock, bottom-right: sent messages stack directly on top
+            of the harness card and nowhere else. The stack clips at its top
+            (max-h + overflow-hidden) so only recent messages stay visible. */}
+        <div className="fixed bottom-5 right-5 z-30 flex w-[22rem] max-w-[calc(100vw-2.5rem)] flex-col">
+          <div className="flex max-h-[45vh] flex-col justify-end gap-2 overflow-hidden pb-2">
             {messages.map((m) => (
               <MessageCard key={m.id} text={m.text} />
             ))}
           </div>
-        </div>
 
-        <div className="px-6 pb-16 sm:px-16 lg:px-40">
           <HarnessInput
             onCommand={handleCommand}
             onToggleTheme={onToggleTheme}
