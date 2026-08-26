@@ -21,7 +21,7 @@ const InfoSection = ({ name, subheading }: InfoSectionProps) => {
       </SelectionFrame>
 
       <SelectionFrame rotate={0.8} color="blue">
-        <p className="w-max px-5 py-2 text-4xl font-bold tracking-tight text-gray-600 select-none">
+        <p className="w-max px-5 py-2 font-display text-4xl leading-tight text-gray-600 select-none">
           {"// " + subheading}
         </p>
       </SelectionFrame>
