@@ -82,7 +82,7 @@ const AboutMe = ({ name, subheading, isInfo, onToggleInfo, onToggleTheme }: Abou
 
         {/* Shared edge: hero and harness use identical padding so their left
             borders always line up, regardless of viewport width. */}
-        <div className="px-6 pt-24 sm:px-16 lg:px-40">
+        <div className="px-6 pt-14 sm:px-16 lg:px-40">
           {isInfo ? (
             <InfoSection name={name} subheading={subheading} />
           ) : (
