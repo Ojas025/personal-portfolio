@@ -18,7 +18,7 @@ const StatusBar = ({
   onCycleEffort,
 }: StatusBarProps) => {
   return (
-    <div className="flex flex-wrap items-center gap-x-6 gap-y-1 bg-white px-4 py-2.5 text-xs select-none">
+    <div className="flex flex-wrap items-center gap-x-6 gap-y-1 px-4 py-2.5 text-xs select-none">
       <button
         type="button"
         onClick={onCycleMode}

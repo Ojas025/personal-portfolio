@@ -95,7 +95,7 @@ const AboutMe = ({ name, subheading, isInfo, onToggleInfo, onToggleTheme }: Abou
             Padding lives only on the inner stack (absolute children ignore
             the parent's padding box) so cards align with the input edge. */}
         <div className="relative min-h-0 flex-1">
-          <div className="absolute inset-0 flex flex-col justify-end gap-3 overflow-hidden px-6 pb-3 pt-4 sm:px-16 lg:px-40">
+          <div className="absolute inset-0 flex flex-col justify-end gap-4 overflow-hidden px-6 pb-6 pt-8 sm:px-16 lg:px-40">
             {messages.map((m) => (
               <MessageCard key={m.id} text={m.text} />
             ))}

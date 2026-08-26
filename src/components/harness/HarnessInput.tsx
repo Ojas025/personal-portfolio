@@ -179,7 +179,7 @@ const HarnessInput = ({ onCommand, onToggleTheme, onSend }: HarnessInputProps) =
   return (
     <section
       aria-label="command harness"
-      className="w-full border-l-8 border-l-[var(--accent-green)] bg-white shadow-[6px_6px_0_0_rgba(0,0,0,1)]"
+      className="w-full border-2 border-black bg-[color-mix(in_srgb,var(--accent-yellow)_14%,white)] shadow-[6px_6px_0_0_rgba(0,0,0,1)]"
     >
       {/* Suggestion list — visible while composing a /command */}
       {showSuggestions && (
