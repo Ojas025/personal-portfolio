@@ -10,7 +10,6 @@ function Home() {
   const [darkMode, setDarkMode] = useState<boolean>(false);
 
   useEffect(() => {
-
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.ctrlKey && e.key === "i"){
         e.preventDefault();
@@ -23,7 +22,7 @@ function Home() {
 
     return () => removeEventListener("keydown", handleKeyDown);
   });
-  
+
   useEffect(() => {
     const savedConfig = localStorage.getItem("theme");
 
@@ -31,7 +30,6 @@ function Home() {
       setDarkMode(true);
       document.documentElement.classList.add("dark");
     }
-
   }, []);
 
   const toggleDark = () => {
@@ -46,14 +44,13 @@ function Home() {
       setDarkMode(true);
     }
   }
-  
 
   return (
     <div className="h-screen bg-gray-200 dark:text-white dark:bg-black/80 text-black font-mono relative overflow-hidden selection:bg-green-100/60 selection:text-green-900">
-        <GraphicalUserInterface darkMode={darkMode} toggleDarkMode={toggleDark} setView={setView}/>
-        <DndContext>
+      <GraphicalUserInterface darkMode={darkMode} toggleDarkMode={toggleDark} setView={setView}/>
+      <DndContext>
         { (view === "cli") && <CommandLineInterface setView={setView} />}
-        </DndContext>
+      </DndContext>
     </div>
   );
 }

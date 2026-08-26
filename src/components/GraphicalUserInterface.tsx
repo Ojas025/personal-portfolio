@@ -58,20 +58,22 @@ function GraphicalUserInterface({ setView, darkMode, toggleDarkMode }: GUIProps)
     });
 
   useEffect(() => {
-    displayString(setName, "Ojas Deshpande", 80).then(() => displayString(setSubHeading, "AI/ML Developer", 50));    
+    displayString(setName, "Ojas Deshpande", 80).then(() => displayString(setSubHeading, "AI Engineer", 50));    
   }, []);
 
   return (
     <div className="flex text-black dark:bg-black/80 grid-bg relative h-full flex-col">
-      <Navbar currentSection={currentSection} setCurrentSection={setCurrentSection} />
-
+      {/* <Navbar currentSection={currentSection} setCurrentSection={setCurrentSection} /> */}
+{/* 
       <div className="flex flex-col w-full h-screen bg-grid overflow-y-auto">
       {currentSection === section.ABOUT_ME && <AboutMe name={name} subheading={subheading} /> }
       {currentSection === section.PROJECTS && <Projects /> }
       {currentSection === section.SKILLS && <Skills /> }
       {currentSection === section.ACHIEVEMENTS && <Achievements /> }
       {currentSection === section.EXPERIENCE && <Experience /> }
-      </div>
+      </div> */}
+
+      <AboutMe name={name} subheading={subheading} />        
 
       {commandPallete && <CommandPallete setCommandPallete={setCommandPallete} setCurrentSection={setCurrentSection}  />}
 
