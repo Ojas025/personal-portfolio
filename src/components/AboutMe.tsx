@@ -9,6 +9,7 @@ import MessageCard from "./harness/MessageCard";
 import FileSidebar from "./sidebar/FileSidebar";
 import CurrentlyStrip from "./CurrentlyStrip";
 import FileSection from "./sections/FileSection";
+import ProjectsSection from "./sections/ProjectsSection";
 
 export interface AboutMeProps {
   name: string;
@@ -31,12 +32,13 @@ const MAX_MESSAGES = 8;
 /** Sidebar files in scroll order, with their section presentation. */
 const SECTIONS: { file: string; title: string; accent: "orange" | "blue" | "purple" | "green" | "yellow" }[] = [
   { file: "ABOUT.md", title: "ABOUT", accent: "orange" },
-  { file: "PROJECTS.md", title: "PROJECTS", accent: "blue" },
+  { file: "PROJECTS.md", title: "PROJECTS.md", accent: "blue" },
   { file: "SKILLS.md", title: "SKILLS", accent: "purple" },
   { file: "EXPERIENCE.md", title: "EXPERIENCE", accent: "green" },
   { file: "ACHIEVEMENTS.md", title: "ACHIEVEMENTS", accent: "yellow" },
   { file: "READING.md", title: "READING", accent: "orange" },
 ];
+
 
 /**
  * Full page: file-explorer sidebar (push layout) + snap-scrolling
@@ -118,7 +120,11 @@ const AboutMe = ({ name, subheading, isInfo, onToggleInfo, onToggleTheme }: Abou
             )}
           </section>
 
-          {SECTIONS.slice(1).map((s) => (
+          {/* PROJECTS.md */}
+          <ProjectsSection />
+
+          {/* Subsequent sections */}
+          {SECTIONS.slice(2).map((s) => (
             <FileSection key={s.file} file={s.file} title={s.title} accent={s.accent} />
           ))}
         </main>

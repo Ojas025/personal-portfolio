@@ -15,7 +15,7 @@ export interface FileSectionProps {
  */
 const FileSection = ({ file, title, accent, children }: FileSectionProps) => {
   return (
-    <section className="relative flex h-screen snap-start flex-col items-start justify-center px-6 sm:px-16 lg:px-40">
+    <section className="relative flex h-screen snap-start flex-col items-start justify-start px-6 pt-16 sm:px-16 lg:px-40">
       <p className="mb-4 text-xs text-neutral-500 select-none">{file}</p>
       <SelectionFrame rotate={-1} color={accent}>
         <h2 className="px-4 py-2 font-display text-6xl leading-none select-none sm:text-7xl">

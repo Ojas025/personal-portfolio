@@ -27,7 +27,7 @@ function GraphicalUserInterface({ toggleDarkMode }: GUIProps) {
 
   useEffect(() => {
     displayString(setName, "Ojas Deshpande", 80).then(() =>
-      displayString(setSubHeading, "AI Engineer", 50),
+      displayString(setSubHeading, "AI ENGINEER", 50),
     );
   }, []);
 
