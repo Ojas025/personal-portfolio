@@ -90,24 +90,25 @@ const AboutMe = ({ name, subheading, isInfo, onToggleInfo, onToggleTheme }: Abou
 
       {/* Main screen: shrinks to the right while the sidebar pushes in. */}
       <div className="relative flex min-w-0 flex-1">
-        <button
-          type="button"
-          onClick={() => setSidebarOpen((prev) => !prev)}
-          title="Open file explorer"
-          aria-label="open file explorer"
-          className="fixed left-5 top-5 z-20 cursor-pointer border-2 border-black bg-white p-2 shadow-[3px_3px_0_0_rgba(0,0,0,1)] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-[2px_2px_0_0_rgba(0,0,0,1)]"
-        >
-          <FiMenu size={20} />
-        </button>
-
-        <CurrentlyStrip />
+        {activeIdx === 0 && <CurrentlyStrip />}
 
         {/* Snap container: each child section is exactly one viewport tall. */}
         <main
           ref={scrollRef}
           onScroll={handleScroll}
-          className="h-screen w-full snap-y snap-mandatory overflow-y-auto grid-bg font-sans"
+          className="relative h-screen w-full snap-y snap-mandatory overflow-y-auto grid-bg font-sans"
         >
+          {/* Hamburger scrolls with the content (absolute inside main) */}
+          <button
+            type="button"
+            onClick={() => setSidebarOpen((prev) => !prev)}
+            title="Open file explorer"
+            aria-label="open file explorer"
+            className="absolute left-5 top-5 z-20 cursor-pointer border-2 border-black bg-white p-2 shadow-[3px_3px_0_0_rgba(0,0,0,1)] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-[2px_2px_0_0_rgba(0,0,0,1)]"
+          >
+            <FiMenu size={20} />
+          </button>
+
           {/* ABOUT — hero */}
           <section className="relative h-screen snap-start px-6 pt-14 sm:px-16 lg:px-40">
             {isInfo ? (
@@ -123,22 +124,25 @@ const AboutMe = ({ name, subheading, isInfo, onToggleInfo, onToggleTheme }: Abou
         </main>
       </div>
 
-      {/* Floating dock, bottom-right: sent messages stack directly on top
-          of the harness card and nowhere else. The stack clips at its top
-          (max-h + overflow-hidden) so only recent messages stay visible. */}
-      <div className="fixed bottom-5 right-5 z-30 flex w-[24rem] max-w-[calc(100vw-2.5rem)] flex-col">
-        <div className="flex max-h-[45vh] flex-col justify-end gap-2 overflow-hidden pb-2">
-          {messages.map((m) => (
-            <MessageCard key={m.id} text={m.text} />
-          ))}
-        </div>
+      {/* Floating dock, bottom-right: ABOUT page only. Sent messages stack
+          directly on top of the harness card and nowhere else. The stack
+          clips at its top (max-h + overflow-hidden) so only recent
+          messages stay visible. */}
+      {activeIdx === 0 && (
+        <div className="fixed bottom-5 right-5 z-30 flex w-[24rem] max-w-[calc(100vw-2.5rem)] flex-col">
+          <div className="flex max-h-[45vh] flex-col justify-end gap-2 overflow-hidden pb-2">
+            {messages.map((m) => (
+              <MessageCard key={m.id} text={m.text} />
+            ))}
+          </div>
 
-        <HarnessInput
-          onCommand={handleCommand}
-          onToggleTheme={onToggleTheme}
-          onSend={handleSend}
-        />
-      </div>
+          <HarnessInput
+            onCommand={handleCommand}
+            onToggleTheme={onToggleTheme}
+            onSend={handleSend}
+          />
+        </div>
+      )}
     </div>
   );
 };
