@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import InfoSection from "./InfoSection";
 import ConnectSection from "./ConnectSection";
 import HarnessInput from "./harness/HarnessInput";
@@ -8,6 +7,9 @@ import HarnessInput from "./harness/HarnessInput";
 export interface AboutMeProps {
   name: string;
   subheading: string;
+  /** Lifted to GraphicalUserInterface so the command panel can drive it too. */
+  isInfo: boolean;
+  onToggleInfo: () => void;
   onToggleTheme?: () => void;
 }
 
@@ -15,12 +17,10 @@ export interface AboutMeProps {
  * Hero page: identity block top-left (per spec), harness docked bottom.
  * Layout is a full-height column so the harness never scrolls away.
  */
-const AboutMe = ({ name, subheading, onToggleTheme }: AboutMeProps) => {
-  const [isInfo, setIsInfo] = useState<boolean>(true);
-
+const AboutMe = ({ name, subheading, isInfo, onToggleInfo, onToggleTheme }: AboutMeProps) => {
   // Maps harness commands onto behaviors that exist today.
   const handleCommand = (command: string) => {
-    if (command === "/connect") setIsInfo(false);
+    if (command === "/connect" && isInfo) onToggleInfo();
   };
 
   return (
@@ -30,7 +30,7 @@ const AboutMe = ({ name, subheading, onToggleTheme }: AboutMeProps) => {
           <InfoSection
             name={name}
             subheading={subheading}
-            handleClick={() => setIsInfo((prev) => !prev)}
+            handleClick={onToggleInfo}
           />
         ) : (
           <ConnectSection />
