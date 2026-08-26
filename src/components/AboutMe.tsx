@@ -8,15 +8,18 @@ import HarnessInput from "./harness/HarnessInput";
 import MessageCard from "./harness/MessageCard";
 import FileSidebar from "./sidebar/FileSidebar";
 import CurrentlyStrip from "./CurrentlyStrip";
-import FileSection from "./sections/FileSection";
+import ProjectsShowcase from "./sections/ProjectsShowcase";
+import ReadingSection from "./sections/ReadingSection";
+import ExperienceSection from "./sections/ExperienceSection";
+import SkillsSection from "./sections/SkillsSection";
+import AchievementsSection from "./sections/AchievementsSection";
+import RightPanel from "./RightPanel";
 
 export interface AboutMeProps {
   name: string;
   subheading: string;
-  /** Lifted to GraphicalUserInterface so the command panel can drive it too. */
   isInfo: boolean;
   onToggleInfo: () => void;
-  onToggleTheme?: () => void;
 }
 
 interface SentMessage {
@@ -28,26 +31,28 @@ interface SentMessage {
 // the visible zone, so this only bounds memory — never the layout.
 const MAX_MESSAGES = 8;
 
+// Placeholder reply until the harness gets real responses.
+const HARNESS_REPLY = "This feature is currently under development";
+
 /** Sidebar files in scroll order, with their section presentation. */
 const SECTIONS: { file: string; title: string; accent: "orange" | "blue" | "purple" | "green" | "yellow" }[] = [
   { file: "ABOUT.md", title: "ABOUT", accent: "orange" },
-  { file: "PROJECTS.md", title: "PROJECTS", accent: "blue" },
+  { file: "PROJECTS.md", title: "PROJECTS.md", accent: "blue" },
   { file: "SKILLS.md", title: "SKILLS", accent: "purple" },
   { file: "EXPERIENCE.md", title: "EXPERIENCE", accent: "green" },
   { file: "ACHIEVEMENTS.md", title: "ACHIEVEMENTS", accent: "yellow" },
   { file: "READING.md", title: "READING", accent: "orange" },
 ];
 
+
 /**
  * Full page: file-explorer sidebar (push layout) + snap-scrolling
  * full-page sections + floating harness dock bottom-right.
  *
- * WHY scroll-snap: sections are page-sized (h-screen + snap-start on a
- * snap-mandatory container), so scrolling always lands on a complete
- * section — no partial views. The sidebar's active file follows the
- * scroll position, and clicking a file scrolls to its section.
+ * Desktop snaps section-by-section. Mobile uses proximity snap so normal
+ * reading and nested card scrolling never fight the viewport.
  */
-const AboutMe = ({ name, subheading, isInfo, onToggleInfo, onToggleTheme }: AboutMeProps) => {
+const AboutMe = ({ name, subheading, isInfo, onToggleInfo }: AboutMeProps) => {
   const [messages, setMessages] = useState<SentMessage[]>([]);
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(false);
   const [activeIdx, setActiveIdx] = useState<number>(0);
@@ -59,9 +64,11 @@ const AboutMe = ({ name, subheading, isInfo, onToggleInfo, onToggleTheme }: Abou
     if (command === "/connect" && isInfo) onToggleInfo();
   };
 
-  const handleSend = (text: string) => {
+  // Only the reply is shown; the typed message is not echoed back.
+  const handleSend = () => {
     nextId.current += 1;
-    setMessages((prev) => [...prev.slice(-(MAX_MESSAGES - 1)), { id: nextId.current, text }]);
+    const reply: SentMessage = { id: nextId.current, text: HARNESS_REPLY };
+    setMessages((prev) => [...prev, reply].slice(-MAX_MESSAGES));
   };
 
   // Scroll position -> active section index (sections are exactly viewport tall).
@@ -77,70 +84,95 @@ const AboutMe = ({ name, subheading, isInfo, onToggleInfo, onToggleTheme }: Abou
     if (idx === -1) return;
     if (file === "ABOUT.md" && !isInfo) onToggleInfo();
     const el = scrollRef.current;
-    if (el) el.scrollTo({ top: idx * el.clientHeight, behavior: "smooth" });
+    if (el) {
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      el.scrollTo({ top: idx * el.clientHeight, behavior: reducedMotion ? "auto" : "smooth" });
+    }
+    setSidebarOpen(false);
   };
 
   return (
-    <div className="flex h-screen w-full">
+    <div className="flex h-dvh w-full">
       <FileSidebar
         open={sidebarOpen}
         onSelect={handleSelectFile}
         activeFile={SECTIONS[activeIdx]?.file}
       />
 
+      {sidebarOpen && (
+        <button
+          type="button"
+          aria-label="Close file explorer"
+          onClick={() => setSidebarOpen(false)}
+          className="absolute inset-0 z-40 bg-black/20 sm:hidden"
+        />
+      )}
+
       {/* Main screen: shrinks to the right while the sidebar pushes in. */}
       <div className="relative flex min-w-0 flex-1">
-        <CurrentlyStrip />
+        {/* Hamburger stays persistent across all sections */}
+        <button
+          type="button"
+          onClick={() => setSidebarOpen((prev) => !prev)}
+          title={sidebarOpen ? "Close file explorer" : "Open file explorer"}
+          aria-label={sidebarOpen ? "Close file explorer" : "Open file explorer"}
+          aria-expanded={sidebarOpen}
+          className="absolute left-5 top-5 z-30 cursor-pointer border-2 border-black bg-white p-2 shadow-[3px_3px_0_0_rgba(0,0,0,1)] transition-[transform,box-shadow] duration-150 hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-[2px_2px_0_0_rgba(0,0,0,1)]"
+        >
+          <FiMenu size={20} />
+        </button>
 
         {/* Snap container: each child section is exactly one viewport tall. */}
         <main
           ref={scrollRef}
           onScroll={handleScroll}
-          className="relative h-screen w-full snap-y snap-mandatory overflow-y-auto grid-bg font-sans"
+          className="relative h-dvh w-full touch-pan-y snap-y snap-proximity overflow-y-auto overflow-x-hidden overscroll-y-contain scroll-smooth grid-bg font-sans motion-reduce:scroll-auto sm:snap-mandatory"
         >
-          {/* Hamburger scrolls with the content (absolute inside main) */}
-          <button
-            type="button"
-            onClick={() => setSidebarOpen((prev) => !prev)}
-            title="Open file explorer"
-            aria-label="open file explorer"
-            className="absolute left-5 top-5 z-20 cursor-pointer border-2 border-black bg-white p-2 shadow-[3px_3px_0_0_rgba(0,0,0,1)] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-[2px_2px_0_0_rgba(0,0,0,1)]"
-          >
-            <FiMenu size={20} />
-          </button>
-
-          {/* ABOUT — hero */}
-          <section className="relative h-screen snap-start px-6 pt-14 sm:px-16 lg:px-40">
+          {/* ABOUT — hero. NOW and harness are fixed to this section only. */}
+          <section className="relative flex h-dvh snap-start flex-col px-6 pt-20 sm:px-16 sm:pt-14 lg:px-40">
             {isInfo ? (
               <InfoSection name={name} subheading={subheading} />
             ) : (
               <ConnectSection />
             )}
+
+            {/* NOW strip — fixed to first section */}
+            <CurrentlyStrip />
+
+            {/* Harness dock — fixed to first section only */}
+            <div className="absolute bottom-3 right-3 z-30 flex w-[calc(100vw-1.5rem)] flex-col sm:bottom-5 sm:right-5 sm:w-[26rem] sm:max-w-[calc(100vw-2.5rem)]">
+              <div className="flex max-h-[45vh] flex-col justify-end gap-2 overflow-hidden pb-2">
+                {messages.map((m) => (
+                  <MessageCard key={m.id} text={m.text} />
+                ))}
+              </div>
+
+              <HarnessInput
+                onCommand={handleCommand}
+                onSend={() => handleSend()}
+              />
+            </div>
           </section>
 
-          {SECTIONS.slice(1).map((s) => (
-            <FileSection key={s.file} file={s.file} title={s.title} accent={s.accent} />
-          ))}
+          {/* PROJECTS.md */}
+          <ProjectsShowcase />
+
+          {/* SKILLS.md */}
+          <SkillsSection />
+
+          {/* EXPERIENCE.md */}
+          <ExperienceSection />
+
+          {/* ACHIEVEMENTS.md */}
+          <AchievementsSection />
+
+          {/* READING.md */}
+          <ReadingSection />
         </main>
       </div>
 
-      {/* Floating dock, bottom-right: persistent across all sections.
-          Sent messages stack directly on top of the harness card. The
-          stack clips at its top (max-h + overflow-hidden) so only recent
-          messages stay visible. */}
-      <div className="fixed bottom-5 right-5 z-30 flex w-[24rem] max-w-[calc(100vw-2.5rem)] flex-col">
-        <div className="flex max-h-[45vh] flex-col justify-end gap-2 overflow-hidden pb-2">
-          {messages.map((m) => (
-            <MessageCard key={m.id} text={m.text} />
-          ))}
-        </div>
-
-        <HarnessInput
-          onCommand={handleCommand}
-          onToggleTheme={onToggleTheme}
-          onSend={handleSend}
-        />
-      </div>
+      {/* Right sticky panel: socials, resume — stays fixed across all sections */}
+      <RightPanel />
     </div>
   );
 };

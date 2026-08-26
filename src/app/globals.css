@@ -10,6 +10,23 @@
   --accent-yellow: #eab308;
   --accent-orange: #ea580c;
   --accent-blue: #0d8db8;
+  /* Shared portfolio surface tokens. */
+  --portfolio-paper: #f6f4ef;
+  --portfolio-ink: #171717;
+  --portfolio-ink-muted: #5d5d5d;
+  --portfolio-space-1: 0.5rem;
+  --portfolio-space-2: 1rem;
+  --portfolio-space-3: 1.5rem;
+  --portfolio-space-4: 2rem;
+  --portfolio-motion: 120ms;
+}
+
+.skills-atlas__row {
+  transition: background-color var(--portfolio-motion) ease;
+}
+
+.skills-atlas__row:hover {
+  background: color-mix(in srgb, var(--accent-purple) 7%, transparent);
 }
 
 @theme inline {
@@ -20,17 +37,29 @@
   --font-display: var(--font-archivo);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 /* Paper-like surface: warm off-white with subtle SVG grain.
@@ -62,4 +91,28 @@ body {
     linear-gradient(rgba(0,0,0,0.04) 1px, transparent 1px),
     linear-gradient(90deg, rgba(0,0,0,0.04) 1px, transparent 1px);
   background-size: 48px 48px;
+}
+
+/* Minimal black scrollbar */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #000000 transparent;
+}
+
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: #000000;
+  border-radius: 0px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: #333333;
 }

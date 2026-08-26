@@ -13,8 +13,6 @@ import {
 export interface HarnessInputProps {
   /** Called with the executed command name, e.g. "/connect". */
   onCommand: (name: string) => void;
-  /** Optional hook so parents can wire theme toggling without leaking state here. */
-  onToggleTheme?: () => void;
   /** Called with plain (non-slash) text on submit — the "send a message" path. */
   onSend?: (text: string) => void;
 }
@@ -46,7 +44,7 @@ const formatTokens = (n: number): string =>
  * chip clicks drive the same values; a bare toggle command opens
  * an inline value picker.
  */
-const HarnessInput = ({ onCommand, onToggleTheme, onSend }: HarnessInputProps) => {
+const HarnessInput = ({ onCommand, onSend }: HarnessInputProps) => {
   const [value, setValue] = useState<string>("");
   const [selected, setSelected] = useState<number>(0);
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -58,9 +56,9 @@ const HarnessInput = ({ onCommand, onToggleTheme, onSend }: HarnessInputProps) =
   const [picker, setPicker] = useState<PickerKind | null>(null);
   const [pickerSel, setPickerSel] = useState<number>(0);
 
-  // Auto-focus so typing immediately lands in the harness.
+  // Desktop stays keyboard-ready; mobile avoids opening a virtual keyboard on load.
   useEffect(() => {
-    inputRef.current?.focus();
+    if (window.matchMedia("(pointer: fine)").matches) inputRef.current?.focus();
   }, []);
 
   // Split "effort high" -> cmd="effort", args=["high"]; matching uses the word only.
@@ -88,9 +86,7 @@ const HarnessInput = ({ onCommand, onToggleTheme, onSend }: HarnessInputProps) =
    * and fall back to opening the inline picker when none is given. */
   const execute = (name: string, extraArgs: string[] = []) => {
     const arg = (extraArgs[0] ?? "").toLowerCase();
-    if (name === "/theme") {
-      onToggleTheme?.();
-    } else if (name === "/connect") {
+    if (name === "/connect") {
       onCommand(name);
     } else if (PICKER_COMMANDS[name]) {
       const kind = PICKER_COMMANDS[name];
@@ -241,9 +237,11 @@ const HarnessInput = ({ onCommand, onToggleTheme, onSend }: HarnessInputProps) =
       )}
 
       {/* Prompt row */}
-      <div className="flex items-center gap-2 px-4 py-3">
-        <span className="select-none text-base text-[var(--accent-orange)]">❯</span>
+      <div className="flex items-center gap-2.5 px-5 py-4">
+        <span className="select-none text-lg text-[var(--accent-orange)]">❯</span>
         <input
+          id="portfolio-harness-input"
+          name="portfolio-harness-input"
           ref={inputRef}
           value={value}
           onChange={(e) => {
@@ -253,14 +251,14 @@ const HarnessInput = ({ onCommand, onToggleTheme, onSend }: HarnessInputProps) =
           onKeyDown={handleKeyDown}
           placeholder="/ command or message…"
           aria-label="harness input"
-          className="w-full bg-transparent text-base outline-none placeholder:text-gray-400"
+          className="w-full bg-transparent text-lg outline-none placeholder:text-gray-400"
           autoComplete="off"
           spellCheck={false}
         />
       </div>
 
       {/* Action + status row */}
-      <div className="flex items-center gap-3 border-t border-gray-300 px-4 py-2 text-xs select-none">
+      <div className="flex items-center gap-3.5 border-t border-gray-300 px-5 py-2.5 text-sm select-none">
         <button
           type="button"
           onClick={submit}

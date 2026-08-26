@@ -23,16 +23,15 @@ export interface FileSidebarProps {
 }
 
 /**
- * Left-side file-tree sidebar. It PUSHES the main content (flex sibling,
- * width transition) instead of overlaying it, so the main screen shrinks
- * to the right while open.
+ * Mobile uses an overlay so content keeps a usable width. Desktop keeps the
+ * original push layout for a persistent workspace feel.
  */
 const FileSidebar = ({ open, onSelect, activeFile }: FileSidebarProps) => {
   return (
     <aside
       aria-label="file explorer"
-      className={`h-screen shrink-0 overflow-hidden border-r-2 border-black bg-white transition-all duration-300 ${
-        open ? "w-60" : "w-0 border-r-0"
+      className={`fixed inset-y-0 left-0 z-50 w-60 shrink-0 overflow-hidden border-r-2 border-black bg-white transition-transform duration-200 motion-reduce:transition-none sm:relative sm:z-auto sm:translate-x-0 sm:transition-[width,border-color] ${
+        open ? "translate-x-0 sm:w-60" : "-translate-x-full sm:w-0 sm:border-r-0"
       }`}
     >
       {/* Fixed inner width prevents text reflow during the width animation */}

@@ -1,36 +1,87 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Ojas Deshpande — Portfolio
 
-## Getting Started
+AI Engineer portfolio built with Next.js 15, React 19, Tailwind CSS 4, and TypeScript.
 
-First, run the development server:
+## Tech Stack
+
+- **Framework:** Next.js 15 (App Router)
+- **UI:** React 19, Tailwind CSS 4
+- **Language:** TypeScript
+- **Fonts:** Geist Sans, Geist Mono, Archivo Black
+- **Icons:** React Icons (FA)
+
+## Quick Start
 
 ```bash
+# Install dependencies
+npm install
+
+# Run dev server
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+
+# Build for production
+npm run build
+
+# Start production server
+npm start
+
+# Run tests
+npm test
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Project Structure
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```
+src/
+├── app/                    # Next.js App Router
+│   ├── api/health/         # Health check endpoint
+│   ├── projects/[slug]/     # Engineering pages (dynamic)
+│   ├── layout.tsx          # Root layout with error boundary
+│   ├── page.tsx            # Home page (fetches GitHub data)
+│   └── not-found.tsx       # Custom 404 page
+├── components/
+│   ├── harness/            # Terminal-style input dock
+│   ├── sections/           # Page sections (Projects, Skills, etc.)
+│   ├── sidebar/            # File explorer sidebar
+│   ├── design/             # SelectionFrame, Highlight primitives
+│   ├── RightPanel.tsx      # Sticky socials panel
+│   ├── GitHubStats.tsx     # Build-time GitHub data
+│   ├── ErrorBoundary.tsx   # Error boundary
+│   ├── Skeleton.tsx        # Loading skeleton
+│   └── Spinner.tsx         # Terminal-style spinner
+├── content/                # Structured data
+│   ├── projects.ts         # Project listings
+│   ├── experience.ts       # Work + personal projects
+│   ├── skills.ts           # Skill categories
+│   ├── achievements.ts     # Achievements
+│   ├── engineering.ts      # Engineering page data
+│   └── reading.ts          # Reading list
+└── lib/
+    ├── github.ts           # GitHub API client
+    ├── harness.ts          # Harness command model
+    └── utils.ts            # Utilities
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Architecture
 
-## Learn More
+- **Snap-scrolling sections:** Each section is exactly one viewport tall with `snap-mandatory` for page-by-page scrolling
+- **File explorer sidebar:** Push-layout sidebar with `.md` file navigation
+- **Harness dock:** Terminal-style input (bottom-right, first section only)
+- **Right panel:** Sticky socials + resume (fixed across all sections)
+- **GitHub data:** Fetched at build time with ISR (revalidate: 3600s)
+- **Engineering pages:** Dynamic routes at `/projects/[slug]` with ADRs, schemas, benchmarks
 
-To learn more about Next.js, take a look at the following resources:
+## Deployment
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- **Vercel:** `vercel --prod`
+- **Self-hosted:** `npm run build && npm start`
+- **Docker:** `docker build -t portfolio . && docker run -p 3000:3000 portfolio`
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## API Endpoints
 
-## Deploy on Vercel
+- `GET /api/health` — Health check (status, uptime, version)
+- `GET /projects/[slug]` — Engineering page data
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## License
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+MIT

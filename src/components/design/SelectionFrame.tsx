@@ -35,22 +35,22 @@ const SelectionFrame = ({
   children,
 }: SelectionFrameProps) => {
   const accent = frameVar[color];
-  const handleBase = "absolute h-2.5 w-2.5 border";
+  const handleBase = "absolute h-2 w-2 border sm:h-2.5 sm:w-2.5";
   return (
     <span className="relative inline-block w-fit">
       {/* w-fit: shrink to content even inside stretch-parents (flex-col etc.) */}
       {/* The frame floats behind/around the content, tilted off-axis */}
       <span
         aria-hidden
-        className="pointer-events-none absolute -inset-x-3 -inset-y-2 border-2"
+        className="pointer-events-none absolute -inset-x-2 -inset-y-1 border-2 sm:-inset-x-3 sm:-inset-y-2"
         style={{ transform: `rotate(${rotate}deg)`, borderColor: accent }}
       >
         {handles && (
           <>
-            <span className={`${handleBase} -left-1.5 -top-1.5`} style={{ backgroundColor: accent, borderColor: accent }} />
-            <span className={`${handleBase} -right-1.5 -top-1.5`} style={{ backgroundColor: accent, borderColor: accent }} />
-            <span className={`${handleBase} -bottom-1.5 -left-1.5`} style={{ backgroundColor: accent, borderColor: accent }} />
-            <span className={`${handleBase} -bottom-1.5 -right-1.5`} style={{ backgroundColor: accent, borderColor: accent }} />
+            <span className={`${handleBase} -left-1 -top-1 sm:-left-1.5 sm:-top-1.5`} style={{ backgroundColor: accent, borderColor: accent }} />
+            <span className={`${handleBase} -right-1 -top-1 sm:-right-1.5 sm:-top-1.5`} style={{ backgroundColor: accent, borderColor: accent }} />
+            <span className={`${handleBase} -bottom-1 -left-1 sm:-bottom-1.5 sm:-left-1.5`} style={{ backgroundColor: accent, borderColor: accent }} />
+            <span className={`${handleBase} -bottom-1 -right-1 sm:-bottom-1.5 sm:-right-1.5`} style={{ backgroundColor: accent, borderColor: accent }} />
           </>
         )}
       </span>
