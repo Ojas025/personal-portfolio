@@ -15,7 +15,24 @@ export interface HarnessCommand {
 export const HARNESS_COMMANDS: HarnessCommand[] = [
   { name: "/connect", description: "Show contact links" },
   { name: "/theme", description: "Toggle dark mode" },
+  { name: "/mode", description: "Switch mode (plan | act)" },
+  { name: "/effort", description: "Set effort level (low | medium | high)" },
+  { name: "/model", description: "Switch model profile" },
 ];
+
+/** Allowed values for the status-bar toggle chips, shared with slash commands. */
+export const MODES = ["plan", "act"] as const;
+export const EFFORTS = ["low", "medium", "high"] as const;
+export const MODELS = ["ox-alpha", "ox-mini", "ox-max"] as const;
+
+/** Resolves an index within a cycle: exact value if valid, else next index. */
+export function cycleIndex(values: readonly string[], current: number, arg?: string): number {
+  if (arg) {
+    const idx = values.indexOf(arg.toLowerCase());
+    if (idx !== -1) return idx;
+  }
+  return (current + 1) % values.length;
+}
 
 /** Classifies raw user input into command vs free text. */
 export function parseInput(raw: string): { isCommand: boolean; query: string } {

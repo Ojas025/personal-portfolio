@@ -1,17 +1,15 @@
 import React from "react";
-import { PopUpButton } from "./PopUpButton";
 import Image from "next/image";
 
 type InfoSectionProps = {
-    name: string,
-    subheading: string,
-    handleClick: () => void
+  name: string;
+  subheading: string;
 }
 
-const InfoSection = ({ name, subheading, handleClick }: InfoSectionProps) => {
+const InfoSection = ({ name, subheading }: InfoSectionProps) => {
   return (
-    <div className="flex justify-center items-center flex-col gap-12 bg-grid">
-      <div className="flex gap-12">
+    <div className="flex flex-col gap-12">
+      <div className="flex flex-col gap-10 sm:flex-row sm:gap-12">
         <Image
           className="border-black border-4 shadow-md shadow-black select-none"
           src="/image.png"
@@ -38,18 +36,6 @@ const InfoSection = ({ name, subheading, handleClick }: InfoSectionProps) => {
           </div>
         </div>
       </div>
-
-      <p className="text-center w-1/2 text-xl">
-        Lorem ipsum dolor sit, amet consectetur adipisicing elit. Molestiae
-        consequuntur dicta corporis tempora similique quod esse eligendi cumque
-        cupiditate possimus. In itaque incidunt nostrum aliquid quae maxime
-        placeat maiores, natus distinctio quis voluptatum voluptatem dolor vel
-        omnis odio sequi saepe.
-      </p>
-
-      <PopUpButton size={"lg"} variant={"pink"} onClick={handleClick}>
-        Connect
-      </PopUpButton>
     </div>
   );
 };

@@ -1,5 +1,14 @@
 import { describe, it, expect } from "vitest";
-import { HARNESS_COMMANDS, parseInput, matchCommands, estimateTokens } from "../harness";
+import {
+  HARNESS_COMMANDS,
+  parseInput,
+  matchCommands,
+  estimateTokens,
+  MODES,
+  EFFORTS,
+  MODELS,
+  cycleIndex,
+} from "../harness";
 
 describe("parseInput", () => {
   it("flags slash-prefixed input as a command and strips the slash", () => {
@@ -37,5 +46,25 @@ describe("estimateTokens", () => {
   });
   it("is zero for empty string", () => {
     expect(estimateTokens("")).toBe(0);
+  });
+});
+
+describe("toggle cycles", () => {
+  it("expose plan/act modes and three effort levels", () => {
+    expect(MODES).toContain("plan");
+    expect(EFFORTS).toEqual(["low", "medium", "high"]);
+    expect(MODELS.length).toBeGreaterThan(1);
+  });
+});
+
+describe("cycleIndex", () => {
+  it("jumps to the exact value when the arg is valid", () => {
+    expect(cycleIndex(EFFORTS, 0, "high")).toBe(2);
+  });
+  it("ignores invalid args and advances instead", () => {
+    expect(cycleIndex(MODES, 0, "bogus")).toBe(1);
+  });
+  it("wraps around at the end without an arg", () => {
+    expect(cycleIndex(EFFORTS, 2)).toBe(0);
   });
 });

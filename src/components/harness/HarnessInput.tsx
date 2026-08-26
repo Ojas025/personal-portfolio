@@ -1,7 +1,14 @@
 "use client";
 
 import React, { useMemo, useRef, useState } from "react";
-import { estimateTokens, matchCommands } from "@/lib/harness";
+import {
+  EFFORTS,
+  MODELS,
+  MODES,
+  cycleIndex,
+  estimateTokens,
+  matchCommands,
+} from "@/lib/harness";
 import StatusBar from "./StatusBar";
 
 export interface HarnessInputProps {
@@ -9,49 +16,136 @@ export interface HarnessInputProps {
   onCommand: (name: string) => void;
   /** Optional hook so parents can wire theme toggling without leaking state here. */
   onToggleTheme?: () => void;
+  /** Called with plain (non-slash) text on Enter — the "send a message" path. */
+  onSend?: (text: string) => void;
 }
 
 const BASE_TOKENS = 512;
 const CONTEXT_WINDOW = 200_000;
 
+/** Toggle commands that open an inline picker when typed without a value. */
+type PickerKind = "mode" | "model" | "effort";
+const PICKER_VALUES: Record<PickerKind, readonly string[]> = {
+  mode: MODES,
+  model: MODELS,
+  effort: EFFORTS,
+};
+const PICKER_COMMANDS: Record<string, PickerKind> = {
+  "/mode": "mode",
+  "/model": "model",
+  "/effort": "effort",
+};
+
 /**
  * Home-page harness input: prompt row + suggestions + mock status bar.
- * Mouse/touch first (clickable suggestions); keyboard works via focus + Enter.
+ * Owns the mode/model/effort state so slash commands ("/effort high")
+ * and status-bar chip clicks drive the same values; a bare toggle
+ * command ("/model") opens an inline value picker instead of cycling.
  */
-const HarnessInput = ({ onCommand, onToggleTheme }: HarnessInputProps) => {
+const HarnessInput = ({ onCommand, onToggleTheme, onSend }: HarnessInputProps) => {
   const [value, setValue] = useState<string>("");
   const [selected, setSelected] = useState<number>(0);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
-  // WHY: derive matches instead of storing them — single source of truth is the input value.
-  const matches = useMemo(
-    () => (value.startsWith("/") ? matchCommands(value.slice(1)) : []),
-    [value],
-  );
-  const showSuggestions = value.startsWith("/") && matches.length > 0;
+  const [modeIdx, setModeIdx] = useState<number>(0);
+  const [effortIdx, setEffortIdx] = useState<number>(1);
+  const [modelIdx, setModelIdx] = useState<number>(0);
 
-  const execute = (name: string) => {
+  const [picker, setPicker] = useState<PickerKind | null>(null);
+  const [pickerSel, setPickerSel] = useState<number>(0);
+
+  // Split "effort high" -> cmd="effort", args=["high"]; matching uses the word only.
+  const { cmdPart, args } = useMemo(() => {
+    const parts = value.startsWith("/") ? value.slice(1).trim().split(/\s+/) : [];
+    return { cmdPart: parts[0] ?? "", args: parts.slice(1) };
+  }, [value]);
+
+  const matches = useMemo(
+    () => (value.startsWith("/") ? matchCommands(cmdPart) : []),
+    [value, cmdPart],
+  );
+  const showSuggestions = !picker && value.startsWith("/") && matches.length > 0;
+
+  const currentIndex = (kind: PickerKind): number =>
+    kind === "mode" ? modeIdx : kind === "model" ? modelIdx : effortIdx;
+
+  const applyIndex = (kind: PickerKind, idx: number) => {
+    if (kind === "mode") setModeIdx(idx);
+    else if (kind === "model") setModelIdx(idx);
+    else setEffortIdx(idx);
+  };
+
+  /** Executes a command by name; toggle commands take an optional exact value,
+   * and fall back to opening the inline picker when none is given. */
+  const execute = (name: string, extraArgs: string[] = []) => {
+    const arg = (extraArgs[0] ?? "").toLowerCase();
     if (name === "/theme") {
       onToggleTheme?.();
-    } else {
+    } else if (name === "/connect") {
       onCommand(name);
+    } else if (PICKER_COMMANDS[name]) {
+      const kind = PICKER_COMMANDS[name];
+      const values = PICKER_VALUES[kind];
+      const idx = values.indexOf(arg);
+      if (idx !== -1) {
+        applyIndex(kind, idx);
+      } else {
+        // No (or invalid) value: show the chooser instead of blind-cycling.
+        setPickerSel(currentIndex(kind));
+        setPicker(kind);
+      }
     }
     setValue("");
     setSelected(0);
     inputRef.current?.focus();
   };
 
+  const choosePicked = (idx: number) => {
+    if (!picker) return;
+    applyIndex(picker, idx);
+    setPicker(null);
+    inputRef.current?.focus();
+  };
+
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (!showSuggestions) return;
-    if (e.key === "ArrowDown") {
+    if (picker) {
+      const values = PICKER_VALUES[picker];
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        setPickerSel((prev) => (prev + 1) % values.length);
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        setPickerSel((prev) => (prev - 1 + values.length) % values.length);
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        choosePicked(pickerSel);
+      } else if (e.key === "Escape") {
+        setPicker(null);
+      }
+      return;
+    }
+
+    if (showSuggestions) {
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        setSelected((prev) => (prev + 1) % matches.length);
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        setSelected((prev) => (prev - 1 + matches.length) % matches.length);
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        execute("/" + cmdPart, args);
+      } else if (e.key === "Escape") {
+        setValue("");
+      }
+      return;
+    }
+
+    // Plain text: Enter sends it as a message; Escape clears the draft.
+    if (e.key === "Enter" && value.trim()) {
       e.preventDefault();
-      setSelected((prev) => (prev + 1) % matches.length);
-    } else if (e.key === "ArrowUp") {
-      e.preventDefault();
-      setSelected((prev) => (prev - 1 + matches.length) % matches.length);
-    } else if (e.key === "Enter") {
-      e.preventDefault();
-      execute(matches[selected].name);
+      onSend?.(value.trim());
+      setValue("");
     } else if (e.key === "Escape") {
       setValue("");
     }
@@ -62,21 +156,19 @@ const HarnessInput = ({ onCommand, onToggleTheme }: HarnessInputProps) => {
   return (
     <section
       aria-label="command harness"
-      className="w-full border-t-2 border-black bg-white dark:border-white/20 dark:bg-black/60"
+      className="w-full border-2 border-black border-l-4 border-l-green-500 bg-white shadow-[6px_6px_0_0_rgba(0,0,0,1)]"
     >
       {/* Suggestion list — visible while composing a /command */}
       {showSuggestions && (
-        <ul className="border-b border-gray-300 dark:border-white/20">
+        <ul className="border-b border-gray-300">
           {matches.map((cmd, i) => (
             <li key={cmd.name}>
               <button
                 type="button"
                 onMouseEnter={() => setSelected(i)}
-                onClick={() => execute(cmd.name)}
-                className={`flex w-full items-center gap-3 px-4 py-2 text-left font-mono text-sm ${
-                  i === selected
-                    ? "bg-green-100/60 text-green-900"
-                    : "text-black dark:text-gray-200"
+                onClick={() => execute(cmd.name, args)}
+                className={`flex w-full items-center gap-3 px-4 py-2 text-left text-sm ${
+                  i === selected ? "bg-green-100/60 text-green-900" : "text-black"
                 }`}
               >
                 <span className="font-bold">{cmd.name}</span>
@@ -87,9 +179,33 @@ const HarnessInput = ({ onCommand, onToggleTheme }: HarnessInputProps) => {
         </ul>
       )}
 
+      {/* Inline value picker — opens for bare /mode, /model, /effort */}
+      {picker && (
+        <ul className="border-b border-gray-300">
+          {PICKER_VALUES[picker].map((val, i) => {
+            const isCurrent = i === currentIndex(picker);
+            return (
+              <li key={val}>
+                <button
+                  type="button"
+                  onMouseEnter={() => setPickerSel(i)}
+                  onClick={() => choosePicked(i)}
+                  className={`flex w-full items-center justify-between px-4 py-2 text-left text-sm ${
+                    i === pickerSel ? "bg-green-100/60 text-green-900" : "text-black"
+                  }`}
+                >
+                  <span className={isCurrent ? "font-bold" : ""}>{val}</span>
+                  {isCurrent && <span className="text-xs text-gray-500">current</span>}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
       {/* Prompt row */}
-      <div className="flex items-center gap-2 px-4 py-3">
-        <span className="select-none font-mono text-sm text-green-700">❯</span>
+      <div className="flex items-center gap-2 px-4 py-5">
+        <span className="select-none text-base text-green-500">❯</span>
         <input
           ref={inputRef}
           value={value}
@@ -100,18 +216,21 @@ const HarnessInput = ({ onCommand, onToggleTheme }: HarnessInputProps) => {
           onKeyDown={handleKeyDown}
           placeholder="/ type a command…"
           aria-label="harness input"
-          className="w-full bg-transparent font-mono text-sm outline-none placeholder:text-gray-400 dark:text-gray-100"
+          className="w-full bg-transparent text-base outline-none placeholder:text-gray-400"
           autoComplete="off"
           spellCheck={false}
         />
       </div>
 
       <StatusBar
-        mode="plan"
-        model="ox-alpha"
-        effort="medium"
         usedTokens={usedTokens}
         totalTokens={CONTEXT_WINDOW}
+        mode={MODES[modeIdx]}
+        effort={EFFORTS[effortIdx]}
+        model={MODELS[modelIdx]}
+        onCycleMode={() => setModeIdx((prev) => cycleIndex(MODES, prev))}
+        onCycleEffort={() => setEffortIdx((prev) => cycleIndex(EFFORTS, prev))}
+        onCycleModel={() => setModelIdx((prev) => cycleIndex(MODELS, prev))}
       />
     </section>
   );
