@@ -204,7 +204,7 @@ const HarnessInput = ({ onCommand, onToggleTheme, onSend }: HarnessInputProps) =
                 type="button"
                 onMouseEnter={() => setSelected(i)}
                 onClick={() => execute(cmd.name, args)}
-                className={`flex w-full items-center gap-2 px-3 py-1.5 text-left text-xs ${
+                className={`flex w-full items-center gap-2 px-4 py-2 text-left text-sm ${
                   i === selected ? "bg-green-100/60 text-green-900" : "text-black"
                 }`}
               >
@@ -227,7 +227,7 @@ const HarnessInput = ({ onCommand, onToggleTheme, onSend }: HarnessInputProps) =
                   type="button"
                   onMouseEnter={() => setPickerSel(i)}
                   onClick={() => choosePicked(i)}
-                  className={`flex w-full items-center justify-between px-3 py-1.5 text-left text-xs ${
+                  className={`flex w-full items-center justify-between px-4 py-2 text-left text-sm ${
                     i === pickerSel ? "bg-green-100/60 text-green-900" : "text-black"
                   }`}
                 >
@@ -241,8 +241,8 @@ const HarnessInput = ({ onCommand, onToggleTheme, onSend }: HarnessInputProps) =
       )}
 
       {/* Prompt row */}
-      <div className="flex items-center gap-2 px-3 py-2.5">
-        <span className="select-none text-sm text-[var(--accent-orange)]">❯</span>
+      <div className="flex items-center gap-2 px-4 py-3">
+        <span className="select-none text-base text-[var(--accent-orange)]">❯</span>
         <input
           ref={inputRef}
           value={value}
@@ -253,20 +253,20 @@ const HarnessInput = ({ onCommand, onToggleTheme, onSend }: HarnessInputProps) =
           onKeyDown={handleKeyDown}
           placeholder="/ command or message…"
           aria-label="harness input"
-          className="w-full bg-transparent text-sm outline-none placeholder:text-gray-400"
+          className="w-full bg-transparent text-base outline-none placeholder:text-gray-400"
           autoComplete="off"
           spellCheck={false}
         />
       </div>
 
       {/* Action + status row */}
-      <div className="flex items-center gap-3 border-t border-gray-300 px-3 py-1.5 text-[11px] select-none">
+      <div className="flex items-center gap-3 border-t border-gray-300 px-4 py-2 text-xs select-none">
         <button
           type="button"
           onClick={submit}
           title="Submit (Enter)"
           aria-label="submit"
-          className="cursor-pointer border border-black bg-white px-1.5 py-0.5 font-bold hover:bg-green-100/60"
+          className="cursor-pointer border border-black bg-white px-2 py-0.5 font-bold hover:bg-green-100/60"
         >
           ↵
         </button>

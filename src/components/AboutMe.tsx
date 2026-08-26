@@ -40,6 +40,7 @@ const AboutMe = ({ name, subheading, isInfo, onToggleInfo, onToggleTheme }: Abou
   const [messages, setMessages] = useState<SentMessage[]>([]);
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(false);
   const nextId = useRef<number>(0);
+  const heroRef = useRef<HTMLDivElement | null>(null);
 
   // Maps harness commands onto behaviors that exist today.
   const handleCommand = (command: string) => {
@@ -51,11 +52,12 @@ const AboutMe = ({ name, subheading, isInfo, onToggleInfo, onToggleTheme }: Abou
     setMessages((prev) => [...prev.slice(-(MAX_MESSAGES - 1)), { id: nextId.current, text }]);
   };
 
-  // Sidebar files map to behaviors that exist today; unwritten files report
-  // themselves as empty instead of dead-ending silently.
+  // Sidebar files scroll to their section when one exists; unwritten
+  // files report themselves as empty instead of dead-ending silently.
   const handleSelectFile = (file: string) => {
     if (file === "ABOUT.md") {
       if (!isInfo) onToggleInfo();
+      heroRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     } else {
       handleSend(`📄 ${file} — empty file. Content coming soon.`);
     }
@@ -65,7 +67,6 @@ const AboutMe = ({ name, subheading, isInfo, onToggleInfo, onToggleTheme }: Abou
     <div className="flex h-screen w-full">
       <FileSidebar
         open={sidebarOpen}
-        onToggle={() => setSidebarOpen((prev) => !prev)}
         onSelect={handleSelectFile}
         activeFile={isInfo ? "ABOUT.md" : undefined}
       />
@@ -86,7 +87,7 @@ const AboutMe = ({ name, subheading, isInfo, onToggleInfo, onToggleTheme }: Abou
 
         {/* Shared edge: hero and harness use identical padding so their left
             borders always line up, regardless of viewport width. */}
-        <div className="px-6 pt-14 sm:px-16 lg:px-40">
+        <div ref={heroRef} className="px-6 pt-14 sm:px-16 lg:px-40">
           {isInfo ? (
             <InfoSection name={name} subheading={subheading} />
           ) : (
@@ -97,7 +98,7 @@ const AboutMe = ({ name, subheading, isInfo, onToggleInfo, onToggleTheme }: Abou
         {/* Floating dock, bottom-right: sent messages stack directly on top
             of the harness card and nowhere else. The stack clips at its top
             (max-h + overflow-hidden) so only recent messages stay visible. */}
-        <div className="fixed bottom-5 right-5 z-30 flex w-[22rem] max-w-[calc(100vw-2.5rem)] flex-col">
+        <div className="fixed bottom-5 right-5 z-30 flex w-[24rem] max-w-[calc(100vw-2.5rem)] flex-col">
           <div className="flex max-h-[45vh] flex-col justify-end gap-2 overflow-hidden pb-2">
             {messages.map((m) => (
               <MessageCard key={m.id} text={m.text} />
