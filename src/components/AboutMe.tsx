@@ -98,7 +98,7 @@ const AboutMe = ({ name, subheading, isInfo, onToggleInfo, onToggleTheme }: Abou
         {/* Floating dock, bottom-right: sent messages stack directly on top
             of the harness card and nowhere else. The stack clips at its top
             (max-h + overflow-hidden) so only recent messages stay visible. */}
-        <div className="fixed bottom-5 right-5 z-30 flex w-[22rem] max-w-[calc(100vw-2.5rem)] flex-col">
+        <div className="fixed bottom-5 right-5 z-30 flex w-[24rem] max-w-[calc(100vw-2.5rem)] flex-col">
           <div className="flex max-h-[45vh] flex-col justify-end gap-2 overflow-hidden pb-2">
             {messages.map((m) => (
               <MessageCard key={m.id} text={m.text} />

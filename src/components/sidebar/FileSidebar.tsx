@@ -44,16 +44,19 @@ const FileSidebar = ({ open, onSelect, activeFile }: FileSidebarProps) => {
             key={file}
             type="button"
             onClick={() => onSelect(file)}
-            className="flex cursor-pointer items-center gap-2 px-2 py-1.5 text-left text-sm hover:bg-[color-mix(in_srgb,var(--accent-yellow)_20%,white)]"
+            className="group flex cursor-pointer items-center gap-2 px-2 py-1.5 text-left text-sm"
           >
             <FiFileText size={16} className="shrink-0 text-neutral-700" />
-            {file === activeFile ? (
-              <Highlight color="yellow" shade="soft">
-                <span className="font-bold">{file}</span>
-              </Highlight>
-            ) : (
-              file
-            )}
+            {/* Hover mimics the Highlight marker on the text only — no full-row bg */}
+            <span className="-mx-1 rounded-sm px-1 py-0.5 transition-colors group-hover:bg-[color-mix(in_srgb,var(--accent-yellow)_30%,white)]">
+              {file === activeFile ? (
+                <Highlight color="yellow" shade="soft">
+                  <span className="font-bold">{file}</span>
+                </Highlight>
+              ) : (
+                file
+              )}
+            </span>
           </button>
         ))}
       </div>
