@@ -1,41 +1,30 @@
 import React from "react";
-import Image from "next/image";
+import SelectionFrame from "./design/SelectionFrame";
 
 type InfoSectionProps = {
   name: string;
   subheading: string;
 }
 
+/**
+ * Identity block: title + subtitle only (no photo), each framed with the
+ * displaced selection-frame primitive — orange for the title, blue for
+ * the subtitle, tilted opposite ways for the disoriented look.
+ */
 const InfoSection = ({ name, subheading }: InfoSectionProps) => {
   return (
-    <div className="flex flex-col gap-12">
-      <div className="flex flex-col gap-10 sm:flex-row sm:gap-12">
-        <Image
-          className="border-black border-4 shadow-md shadow-black select-none"
-          src="/image.png"
-          alt="profile image"
-          width={275}
-          height={275}
-          priority
-        />
+    <div className="flex flex-col gap-10">
+      <SelectionFrame rotate={-1.2} color="orange">
+        <p className="min-w-[12ch] px-5 py-3 font-display text-8xl leading-none select-none sm:text-9xl">
+          {name}
+        </p>
+      </SelectionFrame>
 
-        <div className="flex flex-col justify-center text-start space-y-4 select-none">
-          <div className="relative inline-block">
-            <div className="absolute top-2 left-2 w-full h-full bg-black"></div>
-
-            <p className="relative text-7xl font-bold min-w-[12ch] border-2 px-4 py-3 bg-white duration-300 shadow-lg">
-              {name}
-            </p>
-          </div>
-
-          <div className="relative inline-block">
-            <div className="absolute inset-0 transform translate-x-1 translate-y-1 w-[300px] bg-black"></div>
-            <p className="relative z-10 text-3xl  text-gray-400 border-2 border-black bg-white px-13 py-3 shadow-lg w-max">
-              {"// " + subheading}
-            </p>
-          </div>
-        </div>
-      </div>
+      <SelectionFrame rotate={0.8} color="blue">
+        <p className="w-max px-5 py-2 text-4xl font-bold tracking-tight text-gray-600 select-none">
+          {"// " + subheading}
+        </p>
+      </SelectionFrame>
     </div>
   );
 };

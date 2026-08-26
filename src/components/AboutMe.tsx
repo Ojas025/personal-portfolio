@@ -67,6 +67,7 @@ const AboutMe = ({ name, subheading, isInfo, onToggleInfo, onToggleTheme }: Abou
         open={sidebarOpen}
         onToggle={() => setSidebarOpen((prev) => !prev)}
         onSelect={handleSelectFile}
+        activeFile={isInfo ? "ABOUT.md" : undefined}
       />
 
       {/* Main screen: shrinks to the right while the sidebar pushes in. */}

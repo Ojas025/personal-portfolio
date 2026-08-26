@@ -2,6 +2,7 @@
 
 import React from "react";
 import { FiFileText, FiMenu } from "react-icons/fi";
+import Highlight from "../design/Highlight";
 
 /** Files shown in the directory listing — one per future section. */
 export const SIDEBAR_FILES = [
@@ -17,6 +18,8 @@ export interface FileSidebarProps {
   onToggle: () => void;
   /** Called with the file name when a listing entry is clicked. */
   onSelect: (file: string) => void;
+  /** File currently being viewed — rendered with the highlight marker. */
+  activeFile?: string;
 }
 
 /**
@@ -24,7 +27,7 @@ export interface FileSidebarProps {
  * width transition) instead of overlaying it, so the main screen shrinks
  * to the right while open.
  */
-const FileSidebar = ({ open, onToggle, onSelect }: FileSidebarProps) => {
+const FileSidebar = ({ open, onToggle, onSelect, activeFile }: FileSidebarProps) => {
   return (
     <aside
       aria-label="file explorer"
@@ -53,7 +56,13 @@ const FileSidebar = ({ open, onToggle, onSelect }: FileSidebarProps) => {
             className="flex cursor-pointer items-center gap-2 px-2 py-1.5 text-left text-sm hover:bg-green-100/60"
           >
             <FiFileText size={16} className="shrink-0 text-neutral-700" />
-            {file}
+            {file === activeFile ? (
+              <Highlight color="yellow" shade="soft">
+                <span className="font-bold">{file}</span>
+              </Highlight>
+            ) : (
+              file
+            )}
           </button>
         ))}
       </div>

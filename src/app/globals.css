@@ -9,6 +9,7 @@
   --accent-green: #16a34a;
   --accent-yellow: #eab308;
   --accent-orange: #ea580c;
+  --accent-blue: #0d8db8;
 }
 
 @theme inline {
@@ -16,6 +17,7 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-display);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -29,6 +31,13 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Paper-like surface: warm off-white with subtle SVG grain.
+   Reusable via the .paper-texture class anywhere. */
+.paper-texture {
+  background-color: #f6f4ef;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
 }
 
 [role="button"][aria-roledescription="draggable"]:focus {
