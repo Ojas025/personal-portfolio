@@ -32,7 +32,7 @@ const InfoSection = ({ name, subheading, handleClick }: InfoSectionProps) => {
 
           <div className="relative inline-block">
             <div className="absolute inset-0 transform translate-x-1 translate-y-1 w-[300px] bg-black"></div>
-            <p className="relative z-10 text-3xl  text-gray-400 border-2 border-black bg-white px-4 py-3 shadow-lg w-max">
+            <p className="relative z-10 text-3xl  text-gray-400 border-2 border-black bg-white px-13 py-3 shadow-lg w-max">
               {"// " + subheading}
             </p>
           </div>

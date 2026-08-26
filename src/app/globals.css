@@ -44,7 +44,7 @@ body {
 .grid-bg {
   background-color: #ffffff;
   background-image:
-    linear-gradient(rgba(0,0,0,0.04) 1px, transparent 2px),
-    linear-gradient(90deg, rgba(0,0,0,0.04) 1px, transparent 2px);
-  background-size: 128px 128px;
+    linear-gradient(rgba(0,0,0,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,0,0,0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
 }
