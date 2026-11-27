@@ -77,7 +77,7 @@ const ProjectsShowcase = () => {
 
   return (
     <section className="relative flex h-dvh snap-start flex-col px-4 pb-4 pt-16 sm:px-10 sm:pb-6 sm:pt-14 lg:px-16" aria-labelledby="projects-heading">
-      <div className="mx-auto mb-5 flex w-full max-w-7xl items-center justify-between gap-4 sm:mb-7">
+      <div className="mx-0 mt-4 mb-5 flex w-full max-w-7xl items-center justify-between gap-4 sm:mb-7">
         <SelectionFrame rotate={-1} color="blue"><h2 id="projects-heading" className="px-3 py-1 font-display text-2xl leading-none sm:px-6 sm:py-2 sm:text-4xl lg:text-5xl">PROJECTS.md</h2></SelectionFrame>
         <div className="flex gap-2">
           <button type="button" onClick={() => move(-1)} disabled={slide === 0} aria-label="Previous project" className="inline-flex min-h-11 items-center gap-1 border-2 border-black bg-white px-3 font-mono text-xs font-bold transition-[transform,background-color] duration-150 hover:bg-[var(--accent-yellow)] active:scale-[0.96] disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"><FiChevronLeft aria-hidden="true" size={18} />Prev</button>
