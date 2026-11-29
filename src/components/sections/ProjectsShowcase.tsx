@@ -16,7 +16,7 @@ const ARCHIVE = PROJECTS.filter((project) => !project.featured);
 const SLIDES = [...FEATURED, null] as const;
 
 function Panel({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return <article className={`min-h-0 border-2 border-black bg-white p-4 shadow-[3px_3px_0_0_rgba(0,0,0,1)] sm:p-5 ${className}`}>{children}</article>;
+  return <article className={`min-h-0 min-w-0 border-2 border-black bg-white p-4 shadow-[3px_3px_0_0_rgba(0,0,0,1)] sm:p-5 ${className}`}>{children}</article>;
 }
 
 function ProjectInfo({ project }: { project: Project }) {
@@ -87,9 +87,9 @@ const ProjectsShowcase = () => {
       <div className="mx-auto min-h-0 w-full max-w-7xl flex-1">
         {activeProject ? (
           <div className="grid h-full min-h-0 grid-rows-3 gap-3 lg:grid-cols-[minmax(17rem,0.78fr)_minmax(0,1.22fr)] lg:grid-rows-1 lg:gap-6">
-            <div className="grid min-h-0 grid-rows-2 gap-3 lg:gap-6">
+            <div className="grid min-h-0 min-w-0 grid-rows-2 gap-3 lg:gap-6">
               <ProjectInfo project={activeProject} />
-              <Panel><CommitGraph commits={commits[activeProject.slug]} /></Panel>
+              <Panel className="overflow-hidden"><CommitGraph commits={commits[activeProject.slug]} /></Panel>
             </div>
             <DemoPanel project={activeProject} />
           </div>
