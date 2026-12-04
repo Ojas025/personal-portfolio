@@ -2,12 +2,12 @@
 
 import { useRef, useState } from "react";
 import { FiMenu } from "react-icons/fi";
+import Image from "next/image";
 import InfoSection from "./InfoSection";
+import DesktopHeadline from "./DesktopHeadline";
+import DesktopIntro from "./DesktopIntro";
 import ConnectSection from "./ConnectSection";
-import HarnessInput from "./harness/HarnessInput";
-import MessageCard from "./harness/MessageCard";
 import FileSidebar from "./sidebar/FileSidebar";
-import CurrentlyStrip from "./CurrentlyStrip";
 import ProjectsShowcase from "./sections/ProjectsShowcase";
 import ReadingSection from "./sections/ReadingSection";
 import ExperienceSection from "./sections/ExperienceSection";
@@ -22,17 +22,6 @@ export interface AboutMeProps {
   onToggleInfo: () => void;
 }
 
-interface SentMessage {
-  id: number;
-  text: string;
-}
-
-// Hard cap on retained messages; the clip container hides anything beyond
-// the visible zone, so this only bounds memory — never the layout.
-const MAX_MESSAGES = 8;
-
-// Placeholder reply until the harness gets real responses.
-const HARNESS_REPLY = "This feature is currently under development";
 
 /** Sidebar files in scroll order, with their section presentation. */
 const SECTIONS: { file: string; title: string; accent: "orange" | "blue" | "purple" | "green" | "yellow" }[] = [
@@ -45,31 +34,11 @@ const SECTIONS: { file: string; title: string; accent: "orange" | "blue" | "purp
 ];
 
 
-/**
- * Full page: file-explorer sidebar (push layout) + snap-scrolling
- * full-page sections + floating harness dock bottom-right.
- *
- * Desktop snaps section-by-section. Mobile uses proximity snap so normal
- * reading and nested card scrolling never fight the viewport.
- */
 const AboutMe = ({ name, subheading, isInfo, onToggleInfo }: AboutMeProps) => {
-  const [messages, setMessages] = useState<SentMessage[]>([]);
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(false);
+  const [chartColor, setChartColor] = useState<"purple" | "green">("purple");
   const [activeIdx, setActiveIdx] = useState<number>(0);
-  const nextId = useRef<number>(0);
   const scrollRef = useRef<HTMLElement | null>(null);
-
-  // Maps harness commands onto behaviors that exist today.
-  const handleCommand = (command: string) => {
-    if (command === "/connect" && isInfo) onToggleInfo();
-  };
-
-  // Only the reply is shown; the typed message is not echoed back.
-  const handleSend = () => {
-    nextId.current += 1;
-    const reply: SentMessage = { id: nextId.current, text: HARNESS_REPLY };
-    setMessages((prev) => [...prev, reply].slice(-MAX_MESSAGES));
-  };
 
   // Scroll position -> active section index (sections are exactly viewport tall).
   const handleScroll = (e: React.UIEvent<HTMLElement>) => {
@@ -128,30 +97,54 @@ const AboutMe = ({ name, subheading, isInfo, onToggleInfo }: AboutMeProps) => {
           onScroll={handleScroll}
           className="relative h-dvh w-full touch-pan-y snap-y snap-proximity overflow-y-auto overflow-x-hidden overscroll-y-contain scroll-smooth grid-bg font-sans motion-reduce:scroll-auto sm:snap-mandatory"
         >
-          {/* ABOUT — hero. NOW and harness are fixed to this section only. */}
+          {/* ABOUT — hero. */}
           <section className="relative flex h-dvh snap-start flex-col px-6 pt-20 sm:px-16 sm:pt-14 lg:px-40">
             {isInfo ? (
-              <InfoSection name={name} subheading={subheading} />
+              <>
+                <InfoSection name={name} subheading={subheading} />
+                <div className="desktop-hero-content">
+                  <div className="desktop-copy">
+                    <DesktopHeadline text="A developer’s desktop" />
+                    <DesktopIntro text="Projects, code, engineering decisions, and a few essentials from my Engineering workspace." />
+                  </div>
+                  <div className="github-chart-panel">
+                    <div className="github-chart-theme" role="group" aria-label="Contribution chart color">
+                      <span>GITHUB CONTRIBUTIONS</span>
+                      {/*{(["purple", "green"] as const).map((color) => (
+                        <button
+                          key={color}
+                          type="button"
+                          data-color={color}
+                          aria-label={`${color} contribution chart`}
+                          aria-pressed={chartColor === color}
+                          onClick={() => setChartColor(color)}
+                        />
+                      ))}*/}
+                    </div>
+                    <a
+                      href="https://github.com/Ojas025"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="github-chart"
+                    >
+                      <Image
+                        src={chartColor === "purple" ? "/github-contributions.svg" : "/github-contributions-green.svg"}
+                        alt={`Ojas Deshpande’s GitHub contribution calendar in ${chartColor}`}
+                        width={663}
+                        height={104}
+                        loading="lazy"
+                        unoptimized
+                        className="h-auto w-full"
+                      />
+                    </a>
+                  </div>
+                </div>
+              </>
             ) : (
               <ConnectSection />
             )}
 
-            {/* NOW strip — fixed to first section */}
-            <CurrentlyStrip />
-
-            {/* Harness dock — fixed to first section only */}
-            <div className="absolute bottom-3 right-3 z-30 flex w-[calc(100vw-1.5rem)] flex-col sm:bottom-5 sm:right-5 sm:w-[26rem] sm:max-w-[calc(100vw-2.5rem)]">
-              <div className="flex max-h-[45vh] flex-col justify-end gap-2 overflow-hidden pb-2">
-                {messages.map((m) => (
-                  <MessageCard key={m.id} text={m.text} />
-                ))}
-              </div>
-
-              <HarnessInput
-                onCommand={handleCommand}
-                onSend={() => handleSend()}
-              />
-            </div>
+            {/* Temporarily hidden: <CurrentlyStrip /> and harness dock. */}
           </section>
 
           {/* PROJECTS.md */}

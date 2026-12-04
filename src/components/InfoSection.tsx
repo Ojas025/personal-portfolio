@@ -6,14 +6,6 @@ type InfoSectionProps = {
   subheading: string;
 }
 
-/**
- * Identity block: title + subtitle only (no photo), each framed with the
- * displaced selection-frame primitive — orange for the title, blue for
- * the subtitle, tilted opposite ways for the disoriented look.
- *
- * Name steps down at sm/lg so it holds one line at every breakpoint instead of
- * wrapping to two, which was leaving the frame oversized against short text.
- */
 const InfoSection = ({ name, subheading }: InfoSectionProps) => {
   return (
     <div className="flex flex-col gap-5 sm:gap-8">

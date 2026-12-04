@@ -274,10 +274,9 @@ const SkillsSection = () => {
   };
 
   return (
-    <section ref={sectionRef} id="skills" className={`skills-atlas relative flex min-h-dvh snap-start flex-col overflow-hidden px-5 pb-4 pt-16 sm:h-dvh sm:px-10 sm:pt-14${reducedMotion ? " is-reduced-motion" : ""}`} aria-labelledby="skills-heading" style={{ "--group-accent": activeGroup.accent, "--carousel-transition": isSnappingTrack ? "0ms" : `${content.carousel.transitionMs}ms` } as React.CSSProperties}>
-      <div className="mx-0 mt-4 mb-3 flex w-full max-w-7xl items-center justify-between gap-4 sm:mb-5">
+    <section ref={sectionRef} id="skills" className={`skills-atlas relative flex min-h-dvh snap-start flex-col items-center overflow-hidden px-5 pb-4 pt-16 sm:h-dvh sm:px-10 sm:pt-14${reducedMotion ? " is-reduced-motion" : ""}`} aria-labelledby="skills-heading" style={{ "--group-accent": activeGroup.accent, "--carousel-transition": isSnappingTrack ? "0ms" : `${content.carousel.transitionMs}ms` } as React.CSSProperties}>
+      <div className="mx-auto mt-4 mb-8 flex w-full max-w-7xl justify-center sm:mb-10">
         <SelectionFrame rotate={-1} color="purple"><h2 id="skills-heading" className="px-3 py-1 font-display text-2xl leading-none sm:px-6 sm:py-2 sm:text-4xl lg:text-5xl">SKILLS.md</h2></SelectionFrame>
-        <p className="hidden max-w-xs text-right font-mono text-xs leading-relaxed text-neutral-500 sm:block">TOOLS I USE TO BUILD, EVALUATE, AND SHIP AI SYSTEMS.</p>
       </div>
 
       <div className={`skills-atlas__carousel${isInteracting || !!selected || manualPause ? " is-paused" : ""}`} onPointerEnter={() => setInteracting(true)} onPointerLeave={() => setInteracting(false)} onFocusCapture={() => setInteracting(true)} onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setInteracting(false); }} onPointerDown={(event) => { pointerStart.current = { x: event.clientX, y: event.clientY }; keepPausedBriefly(); }} onPointerUp={onPointerUp} onPointerCancel={() => { pointerStart.current = null; }} aria-roledescription="carousel" aria-label="Skill constellations">

@@ -1,0 +1,50 @@
+name: Refresh GitHub contributions
+
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and validate chart
+        run: |
+          curl --fail --silent --show-error --location --retry 3 \
+            https://ghchart.rshah.org/8b5cf6/Ojas025 \
+            --output /tmp/github-contributions-purple.svg
+          curl --fail --silent --show-error --location --retry 3 \
+            https://ghchart.rshah.org/Ojas025 \
+            --output /tmp/github-contributions-green.svg
+          python3 - <<'PY'
+          from xml.etree import ElementTree as ET
+
+          svg = "{http://www.w3.org/2000/svg}"
+          allowed_tags = {svg + "svg", svg + "rect", svg + "text"}
+          allowed_attrs = {"version", "width", "height", "x", "y", "style", "data-date", "data-score"}
+          ET.register_namespace("", svg[1:-1])
+          for color, path in (("purple", "github-contributions.svg"), ("green", "github-contributions-green.svg")):
+              root = ET.parse(f"/tmp/github-contributions-{color}.svg").getroot()
+              if root.tag != svg + "svg" or not len(root):
+                  raise ValueError(f"Invalid or empty {color} GitHub chart")
+              for element in root.iter():
+                  if element.tag not in allowed_tags or not set(element.attrib) <= allowed_attrs:
+                      raise ValueError("Unexpected SVG content")
+                  if "url(" in element.get("style", "").lower():
+                      raise ValueError("External SVG reference")
+              ET.ElementTree(root).write(f"public/{path}", encoding="utf-8", xml_declaration=True)
+          PY
+      - name: Publish updated chart
+        run: |
+          git add public/github-contributions.svg public/github-contributions-green.svg
+          if ! git diff --cached --quiet; then
+            git -c user.name="github-actions[bot]" \
+                -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+                commit -m "chore: refresh GitHub contributions"
+            git push
+          fi

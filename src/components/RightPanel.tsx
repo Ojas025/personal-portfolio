@@ -17,7 +17,7 @@ const RightPanel = () => {
   ];
 
   return (
-    <aside className="fixed right-5 top-5 z-30 flex flex-row gap-2 sm:top-1/2 sm:z-40 sm:-translate-y-1/2 sm:flex-col sm:gap-4">
+    <aside className="fixed right-5 top-5 z-30 flex flex-row gap-2 xl:top-1/2 xl:z-40 xl:-translate-y-1/2 xl:flex-col xl:gap-4">
       {socials.map((social) => (
         <a
           key={social.label}
@@ -25,11 +25,11 @@ const RightPanel = () => {
           target="_blank"
           rel="noreferrer"
           aria-label={social.label}
-          className="group relative flex h-9 w-9 items-center justify-center border-2 border-black bg-white shadow-[3px_3px_0_0_rgba(0,0,0,1)] transition-[transform,box-shadow] duration-150 hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-[1px_1px_0_0_rgba(0,0,0,1)] sm:h-12 sm:w-12 sm:shadow-[4px_4px_0_0_rgba(0,0,0,1)] sm:hover:shadow-[2px_2px_0_0_rgba(0,0,0,1)]"
+          className="group relative flex h-9 w-9 items-center justify-center border-2 border-black bg-white shadow-[3px_3px_0_0_rgba(0,0,0,1)] transition-[transform,box-shadow] duration-150 hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-[1px_1px_0_0_rgba(0,0,0,1)] xl:h-12 xl:w-12 xl:shadow-[4px_4px_0_0_rgba(0,0,0,1)] xl:hover:shadow-[2px_2px_0_0_rgba(0,0,0,1)]"
           style={{ color: social.color }}
         >
-          <social.icon size={18} className="sm:hidden" />
-          <social.icon size={22} className="hidden sm:block" />
+          <social.icon size={18} className="xl:hidden" />
+          <social.icon size={22} className="hidden xl:block" />
           {/* Hover label strip — emerges from the right */}
           <span className="pointer-events-none absolute right-full mr-3 hidden border-2 border-black bg-white px-3 py-1.5 text-sm font-bold whitespace-nowrap shadow-[3px_3px_0_0_rgba(0,0,0,1)] group-hover:block">
             {social.label}
@@ -42,11 +42,11 @@ const RightPanel = () => {
         target="_blank"
         rel="noreferrer"
         aria-label="Resume"
-        className="group relative flex h-9 w-9 items-center justify-center border-2 border-black bg-white shadow-[3px_3px_0_0_rgba(0,0,0,1)] transition-[transform,box-shadow] duration-150 hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-[1px_1px_0_0_rgba(0,0,0,1)] sm:h-12 sm:w-12 sm:shadow-[4px_4px_0_0_rgba(0,0,0,1)] sm:hover:shadow-[2px_2px_0_0_rgba(0,0,0,1)]"
+        className="group relative flex h-9 w-9 items-center justify-center border-2 border-black bg-white shadow-[3px_3px_0_0_rgba(0,0,0,1)] transition-[transform,box-shadow] duration-150 hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-[1px_1px_0_0_rgba(0,0,0,1)] xl:h-12 xl:w-12 xl:shadow-[4px_4px_0_0_rgba(0,0,0,1)] xl:hover:shadow-[2px_2px_0_0_rgba(0,0,0,1)]"
         style={{ color: "#E44D26" }}
       >
-        <FaFilePdf size={18} className="sm:hidden" />
-        <FaFilePdf size={22} className="hidden sm:block" />
+        <FaFilePdf size={18} className="xl:hidden" />
+        <FaFilePdf size={22} className="hidden xl:block" />
         {/* Hover label strip — emerges from the right */}
         <span className="pointer-events-none absolute right-full mr-3 hidden border-2 border-black bg-white px-3 py-1.5 text-sm font-bold whitespace-nowrap shadow-[3px_3px_0_0_rgba(0,0,0,1)] group-hover:block">
           Resume

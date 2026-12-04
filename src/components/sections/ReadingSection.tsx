@@ -1,74 +1,69 @@
 "use client";
 
-import React from "react";
-import SelectionFrame from "../design/SelectionFrame";
+import { useState } from "react";
+import { FiArrowLeft, FiArrowRight, FiExternalLink } from "react-icons/fi";
 import { READING_ITEMS } from "@/content/reading";
-import { FiExternalLink } from "react-icons/fi";
+import SelectionFrame from "../design/SelectionFrame";
 
-/**
- * Full-page snap section for READING.md:
- * - Top-left framed heading
- * - Direct scrollable list of reading item cards covering the page (no enclosing outer box)
- * - Each item has a title and a link button at the right end
- */
+const PAGE_SIZE = 7;
+const PAGE_COUNT = Math.ceil(READING_ITEMS.length / PAGE_SIZE);
+
 const ReadingSection = () => {
-  return (
-    <section className="relative flex h-dvh snap-start flex-col items-start justify-start px-6 pb-6 pt-16 sm:px-16 sm:pb-12 lg:px-40">
-      <p className="mb-3 text-xs text-neutral-500 select-none">READING.md</p>
+  const [page, setPage] = useState(1);
+  const visibleItems = READING_ITEMS.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
-      {/* Header with SelectionFrame border */}
-      <div className="mb-6">
+  return (
+    <section className="relative flex h-dvh snap-start flex-col items-center px-6 pb-6 pt-16 sm:px-16 sm:pb-12 lg:px-40">
+      <div className="mb-8 sm:mb-10">
         <SelectionFrame rotate={-1} color="orange">
-          <h2 className="px-3 py-1.5 font-display text-2xl leading-none select-none sm:px-4 sm:py-2 sm:text-5xl lg:text-6xl">
+          <h2 className="px-3 py-1.5 font-display text-2xl leading-none select-none sm:px-4 sm:py-2 sm:text-4xl lg:text-5xl">
             READING.md
           </h2>
         </SelectionFrame>
       </div>
 
-      {/* Directly scrollable list covering the page */}
-      <div className="flex min-h-0 w-full max-w-5xl flex-1 flex-col gap-3 overflow-y-auto overscroll-contain p-1 pr-3 pb-3">
-        {READING_ITEMS.map((item) => (
-          <div
-            key={item.id}
-            className="flex items-center justify-between gap-4 border-2 border-black bg-white p-3.5 shadow-[3px_3px_0_0_rgba(0,0,0,1)] sm:px-5 sm:py-3.5"
-          >
-            {/* Title + Type Badge + Author */}
-            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 sm:gap-3">
-              <span
-                className={`shrink-0 border border-black px-2 py-0.5 font-mono text-[10px] font-bold ${
-                  item.type === "Paper"
-                    ? "bg-[color-mix(in_srgb,var(--accent-blue)_20%,white)] text-black"
-                    : item.type === "Book"
-                    ? "bg-[color-mix(in_srgb,var(--accent-orange)_20%,white)] text-black"
-                    : "bg-[color-mix(in_srgb,var(--accent-purple)_20%,white)] text-black"
-                }`}
-              >
+      <div className="mt-3 flex min-h-0 w-full max-w-5xl flex-1 flex-col sm:mt-5">
+        <ol className="min-h-0 divide-y divide-neutral-300 overflow-y-auto overscroll-contain border-y border-neutral-400">
+          {visibleItems.map((item) => (
+            <li key={item.id} className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-3 py-3 sm:grid-cols-[6rem_minmax(0,1fr)] sm:gap-5 sm:py-4">
+              <span className="pt-0.5 font-mono text-[11px] font-bold uppercase tracking-wide text-neutral-600 sm:text-xs">
                 {item.type}
               </span>
+              <div className="min-w-0">
+                <a
+                  href={item.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group inline-flex max-w-full items-start gap-1.5 font-sans text-sm font-bold leading-snug text-black underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black sm:text-base"
+                >
+                  <span>{item.title}</span>
+                  <FiExternalLink aria-hidden="true" className="mt-0.5 shrink-0 text-neutral-500 group-hover:text-black" size={13} />
+                </a>
+                {item.author && <p className="mt-0.5 font-sans text-xs leading-snug text-neutral-600 sm:text-sm">{item.author}</p>}
+              </div>
+            </li>
+          ))}
+        </ol>
 
-              <span className="truncate font-mono text-xs font-bold text-black sm:text-sm md:text-base">
-                {item.title}
-              </span>
-
-              {item.author && (
-                <span className="hidden font-sans text-xs text-neutral-500 md:inline-block">
-                  — {item.author}
-                </span>
-              )}
-            </div>
-
-            {/* Link button at the right end */}
-            <a
-              href={item.link}
-              target="_blank"
-              rel="noreferrer"
-              className="flex shrink-0 cursor-pointer items-center gap-1.5 border-2 border-black bg-white px-3.5 py-1.5 font-mono text-xs font-bold text-black shadow-[2px_2px_0_0_rgba(0,0,0,1)] transition-all hover:bg-[color-mix(in_srgb,var(--accent-yellow)_30%,white)] active:translate-x-0.5 active:translate-y-0.5 select-none"
-            >
-              <FiExternalLink size={13} />
-              <span>Link</span>
-            </a>
-          </div>
-        ))}
+        <nav aria-label="Reading pages" className="flex shrink-0 items-center justify-between gap-3 pt-4 font-mono text-xs sm:pt-5">
+          <button
+            type="button"
+            onClick={() => setPage((current) => current - 1)}
+            disabled={page === 1}
+            className="inline-flex min-h-10 items-center gap-2 px-1 font-bold text-black hover:underline disabled:cursor-not-allowed disabled:text-neutral-500 disabled:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
+          >
+            <FiArrowLeft aria-hidden="true" /> Previous
+          </button>
+          <span aria-live="polite" className="text-neutral-700">{page} / {PAGE_COUNT}</span>
+          <button
+            type="button"
+            onClick={() => setPage((current) => current + 1)}
+            disabled={page === PAGE_COUNT}
+            className="inline-flex min-h-10 items-center gap-2 px-1 font-bold text-black hover:underline disabled:cursor-not-allowed disabled:text-neutral-500 disabled:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
+          >
+            Next <FiArrowRight aria-hidden="true" />
+          </button>
+        </nav>
       </div>
     </section>
   );

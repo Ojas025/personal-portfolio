@@ -10,6 +10,7 @@
   --accent-yellow: #eab308;
   --accent-orange: #ea580c;
   --accent-blue: #0d8db8;
+  --github-green: #7bc96f;
   /* Shared portfolio surface tokens. */
   --portfolio-paper: #f6f4ef;
   --portfolio-ink: #171717;
@@ -19,6 +20,34 @@
   --portfolio-space-3: 1.5rem;
   --portfolio-space-4: 2rem;
   --portfolio-motion: 120ms;
+  /* First-screen desktop copy. */
+  --desktop-copy-top: clamp(3rem, 9vh, 6rem);
+  --desktop-copy-width: 25rem;
+  --desktop-headline-size: clamp(2.25rem, 3.5vw, 3.75rem);
+  --desktop-intro-size: clamp(1rem, 1.25vw, 1.125rem);
+  --desktop-copy-gap: 1.5rem;
+}
+
+.desktop-hero-content { display: grid; min-width: 0; gap: var(--portfolio-space-4); margin-top: var(--desktop-copy-top); }
+.desktop-copy { width: min(100%, var(--desktop-copy-width)); }
+.desktop-headline { max-width: 13ch; margin: 0; color: var(--portfolio-ink); font-size: var(--desktop-headline-size); line-height: 1.05; letter-spacing: -.025em; text-wrap: balance; }
+.desktop-intro { position: relative; max-width: 24ch; margin: var(--desktop-copy-gap) 0 0; padding: .25rem 0 0 1.5rem; color: var(--portfolio-ink); font-size: var(--desktop-intro-size); line-height: 1.4; }
+.desktop-intro::before { position: absolute; top: 0; left: 0; width: 1.25rem; height: 1.25rem; border-top: 2px solid var(--accent-orange); border-left: 2px solid var(--accent-orange); content: ""; }
+.github-chart-panel { display: grid; min-width: 0; gap: var(--portfolio-space-1); }
+.github-chart-theme { display: flex; align-items: center; justify-content: flex-end; gap: var(--portfolio-space-1); font: 700 .75rem var(--font-geist-mono), monospace; }
+.github-chart-theme span { margin-right: auto; }
+.github-chart-theme button { width: 44px; height: 44px; border: 2px solid var(--portfolio-ink); cursor: pointer; }
+.github-chart-theme button:hover { filter: brightness(.92); }
+.github-chart-theme button:active { transform: scale(.96); }
+.github-chart-theme button:focus-visible { outline: 2px solid var(--portfolio-ink); outline-offset: 4px; }
+.github-chart-theme button[aria-pressed="true"] { box-shadow: inset 0 0 0 4px #fff; }
+.github-chart-theme button[data-color="purple"] { background: var(--accent-purple); }
+.github-chart-theme button[data-color="green"] { background: var(--github-green); }
+.github-chart { display: block; min-width: 0; width: 100%; padding: var(--portfolio-space-1); border: 2px solid var(--portfolio-ink); background: #fff; box-shadow: 4px 4px 0 var(--portfolio-ink); }
+.github-chart:focus-visible { outline: 2px solid var(--accent-purple); outline-offset: 2px; }
+@media (min-width: 1280px) {
+  .desktop-hero-content { grid-template-columns: minmax(0, var(--desktop-copy-width)) minmax(0, 1fr); align-items: center; }
+  .github-chart { padding: var(--portfolio-space-2); }
 }
 
 .skills-atlas__row {
