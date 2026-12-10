@@ -14,6 +14,7 @@ import ExperienceSection from "./sections/ExperienceSection";
 import SkillsSection from "./sections/SkillsSection";
 import AchievementsSection from "./sections/AchievementsSection";
 import RightPanel from "./RightPanel";
+import Polaroid from "./Polaroid";
 
 export interface AboutMeProps {
   name: string;
@@ -104,8 +105,20 @@ const AboutMe = ({ name, subheading, isInfo, onToggleInfo }: AboutMeProps) => {
                 <InfoSection name={name} subheading={subheading} />
                 <div className="desktop-hero-content">
                   <div className="desktop-copy">
-                    <DesktopHeadline text="A developer’s desktop" />
-                    <DesktopIntro text="Projects, code, engineering decisions, and a few essentials from my Engineering workspace." />
+                    <DesktopHeadline text="About Me" />
+										<DesktopIntro text="A final year CSE undergrad with a habit of going down technical rabbit holes.
+                    I enjoy building AI systems, understanding the engineering beneath them, and pushing the limits of what they can do.
+                    I believe good engineering fundamentals are what turn AI from a convenience into a powerful tool.
+                    Currently building intelligent AI systems to not get replaced by them. " />
+                  </div>
+                  <div className="about-portrait" aria-label="Portrait of Ojas Deshpande">
+                    <Polaroid src="/about-portrait.png" alt="Ojas Deshpande" />
+                    <svg className="about-portrait__annotation" viewBox="0 0 500 360" aria-hidden="true">
+                      <path d="M126 115C157 60 260 34 348 79C391 104 414 147 413 183C412 245 345 310 257 324C170 338 111 294 101 238C91 190 104 141 126 115" />
+                      <path d="M424 59C401 66 379 77 360 88" />
+                      <path d="M360 88l15-9M360 88l15 8" />
+                    </svg>
+                    <span className="about-portrait__label">That&apos;s me</span>
                   </div>
                   <div className="github-chart-panel">
                     <div className="github-chart-theme" role="group" aria-label="Contribution chart color">

@@ -33,4 +33,19 @@ describe("portfolio projects", () => {
       "https://github.com/Ojas025/listenwithme",
     );
   });
+
+  it("curates featured projects and media links", () => {
+    expect(PROJECTS.filter((project) => project.featured).map((project) => project.slug)).toEqual([
+      "vouch-ai",
+      "flyt-ops",
+      "luna-iris",
+      "neural-style-transfer",
+    ]);
+    expect(PROJECTS.find((project) => project.slug === "vouch-ai")?.demo).toBe(
+      "https://vouch-ai.pages.dev/",
+    );
+    expect(PROJECTS.find((project) => project.slug === "flyt-ops")?.architecture).toBe(
+      "/projects/flyt-ops/architecture.png",
+    );
+  });
 });

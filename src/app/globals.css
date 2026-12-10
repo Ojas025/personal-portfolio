@@ -21,8 +21,8 @@
   --portfolio-space-4: 2rem;
   --portfolio-motion: 120ms;
   /* First-screen desktop copy. */
-  --desktop-copy-top: clamp(3rem, 9vh, 6rem);
-  --desktop-copy-width: 25rem;
+  --desktop-copy-top: clamp(2rem, 6vh, 4rem);
+  --desktop-copy-width: 22rem;
   --desktop-headline-size: clamp(2.25rem, 3.5vw, 3.75rem);
   --desktop-intro-size: clamp(1rem, 1.25vw, 1.125rem);
   --desktop-copy-gap: 1.5rem;
@@ -31,8 +31,9 @@
 .desktop-hero-content { display: grid; min-width: 0; gap: var(--portfolio-space-4); margin-top: var(--desktop-copy-top); }
 .desktop-copy { width: min(100%, var(--desktop-copy-width)); }
 .desktop-headline { max-width: 13ch; margin: 0; color: var(--portfolio-ink); font-size: var(--desktop-headline-size); line-height: 1.05; letter-spacing: -.025em; text-wrap: balance; }
-.desktop-intro { position: relative; max-width: 24ch; margin: var(--desktop-copy-gap) 0 0; padding: .25rem 0 0 1.5rem; color: var(--portfolio-ink); font-size: var(--desktop-intro-size); line-height: 1.4; }
+.desktop-intro { position: relative; max-width: 31ch; margin: var(--desktop-copy-gap) 0 0; padding: .25rem 0 0 1.5rem; color: var(--portfolio-ink); font-size: clamp(.9rem, 1vw, 1rem); line-height: 1.45; text-wrap: pretty; }
 .desktop-intro::before { position: absolute; top: 0; left: 0; width: 1.25rem; height: 1.25rem; border-top: 2px solid var(--accent-orange); border-left: 2px solid var(--accent-orange); content: ""; }
+.about-portrait { display: none; }
 .github-chart-panel { display: grid; min-width: 0; gap: var(--portfolio-space-1); }
 .github-chart-theme { display: flex; align-items: center; justify-content: flex-end; gap: var(--portfolio-space-1); font: 700 .75rem var(--font-geist-mono), monospace; }
 .github-chart-theme span { margin-right: auto; }
@@ -45,8 +46,24 @@
 .github-chart-theme button[data-color="green"] { background: var(--github-green); }
 .github-chart { display: block; min-width: 0; width: 100%; padding: var(--portfolio-space-1); border: 2px solid var(--portfolio-ink); background: #fff; box-shadow: 4px 4px 0 var(--portfolio-ink); }
 .github-chart:focus-visible { outline: 2px solid var(--accent-purple); outline-offset: 2px; }
+.polaroid-stack { position: relative; min-width: 0; width: min(100%, 30rem); aspect-ratio: 1.25; margin: auto; transform: translateY(-1.5rem); }
+.polaroid-card { position: absolute; top: 50%; left: 50%; z-index: 1; width: clamp(11rem, 36%, 16rem); aspect-ratio: .78; padding: .45rem .45rem 2rem; background: #fff; box-shadow: 3px 4px 0 rgba(0, 0, 0, .16); transform: translate(-50%, -50%) rotate(calc((var(--polaroid-index) - 1.5) * 5deg)); transition: z-index 0ms, transform 160ms ease, box-shadow 160ms ease; }
+.polaroid-card:nth-child(1) { margin-left: -18%; margin-top: -2%; }
+.polaroid-card:nth-child(2) { margin-left: 4%; margin-top: 3%; }
+.polaroid-card:nth-child(3) { margin-left: 25%; margin-top: -3%; }
+.polaroid-card:nth-child(4) { margin-left: 45%; margin-top: 4%; }
+.polaroid-card:hover { z-index: 10; box-shadow: 5px 7px 0 rgba(0, 0, 0, .2); transform: translate(-50%, -56%) rotate(0deg) scale(1.04); }
+.polaroid-card__image { position: relative; width: 100%; height: 100%; overflow: hidden; outline: 1px solid oklch(0 0 0 / .1); }
 @media (min-width: 1280px) {
-  .desktop-hero-content { grid-template-columns: minmax(0, var(--desktop-copy-width)) minmax(0, 1fr); align-items: center; }
+  .desktop-hero-content { grid-template-columns: minmax(0, var(--desktop-copy-width)) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; align-items: center; flex: 1; min-height: 0; }
+  .desktop-copy { grid-row: 1 / span 2; align-self: start; }
+  .about-portrait { position: relative; display: grid; grid-column: 2; grid-row: 1; width: min(100%, 38rem); min-height: 0; height: min(48vh, 30rem); place-items: center; justify-self: center; }
+  .polaroid { position: relative; z-index: 1; width: min(48%, 15rem); aspect-ratio: .82; margin: 0; padding: .7rem; background: #fff; border: 2px solid var(--portfolio-ink); box-shadow: 9px 9px 0 var(--accent-yellow); transform: rotate(-3deg); }
+  .polaroid__image { position: relative; width: 100%; height: 100%; overflow: hidden; background: #fff; }
+  .about-portrait__annotation { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; overflow: visible; fill: none; stroke: var(--portfolio-ink); stroke-linecap: round; stroke-linejoin: round; stroke-width: 3; transform: rotate(-2deg); }
+  .about-portrait__label { position: absolute; z-index: 3; top: 4%; right: 1%; color: var(--portfolio-ink); font: italic 700 clamp(1rem, 1.5vw, 1.45rem)/1 var(--font-geist-sans), sans-serif; transform: rotate(-7deg); }
+  .polaroid-stack { grid-column: 2; grid-row: 1; align-self: center; }
+  .github-chart-panel { grid-column: 2; grid-row: 2; align-self: end; margin-bottom: 2rem; }
   .github-chart { padding: var(--portfolio-space-2); }
 }
 
@@ -158,11 +175,18 @@
 }
 
 /* Three-group skills atlas, using the portfolio grid and brutalist controls. */
-.skills-atlas__carousel { position: relative; display: flex; width: calc(100% + 2.5rem); min-height: 0; flex: 1; align-items: flex-start; overflow: hidden; margin: -0.5rem -1.25rem 0; touch-action: pan-y; }
+.skills-atlas__heading-rail { display: grid; width: calc(100% + 2.5rem); grid-template-columns: 22% 56% 22%; align-items: center; text-align: center; }
+.skills-atlas__category { min-height: 44px; padding: .3rem; border: 0; color: #111; background: transparent; font: 400 clamp(.9rem, 1.35vw, 1.25rem)/1.15 var(--font-archivo), sans-serif; cursor: pointer; }
+.skills-atlas__category.is-neighbor { opacity: .65; }
+.skills-atlas__category:hover, .skills-atlas__category:focus-visible { opacity: 1; text-decoration: underline; text-underline-offset: .25em; }
+.skills-atlas__category:focus-visible { outline: 2px solid #000; outline-offset: -2px; }
+.skills-atlas__category-current h3 { display: inline-block; margin: 0; padding: .18em .42em; color: #111; background: color-mix(in srgb, var(--group-accent) 42%, white); font: 400 clamp(1.45rem, 2vw, 2rem)/1.1 var(--font-archivo), sans-serif; letter-spacing: -.025em; }
+.skills-atlas__category-current p { margin: .45rem 0 0; color: #333; font: 500 .75rem/1.35 var(--font-geist-mono), monospace; }
+.skills-atlas__carousel { position: relative; display: flex; width: calc(100% + 2.5rem); min-height: 0; align-items: flex-start; overflow: hidden; margin: .35rem -1.25rem 0; touch-action: pan-y; }
 .skills-atlas__track { display: flex; width: max-content; align-items: center; transform: translateX(calc((100vw - var(--slide-width)) / 2 - var(--track-index) * var(--slide-width))); transition: transform var(--carousel-transition, 650ms) cubic-bezier(.22, 1, .36, 1); will-change: transform; }
-.skills-atlas__slide { flex: 0 0 auto; transform: scale(.88); opacity: .52; transition: transform var(--carousel-transition, 650ms) cubic-bezier(.22, 1, .36, 1), opacity var(--carousel-transition, 650ms) ease; }
+.skills-atlas__slide { flex: 0 0 auto; transform: scale(.93); opacity: .52; transition: transform var(--carousel-transition, 650ms) cubic-bezier(.22, 1, .36, 1), opacity var(--carousel-transition, 650ms) ease; }
 .skills-atlas__slide.is-active { z-index: 2; transform: scale(1); opacity: 1; }
-.skills-atlas__scene-wrap { position: relative; width: 100%; height: min(62vh, 44rem); max-height: none; margin: 0 auto; }
+.skills-atlas__scene-wrap { position: relative; width: 100%; height: clamp(21rem, 48vh, 30rem); margin: 0 auto; }
 .skills-atlas__scene { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; }
 .skills-atlas__node-layer { position: absolute; inset: 0; }
 .skills-atlas__node { position: absolute; z-index: 1; transform: translate(-50%, -50%); transition: opacity 150ms ease; }
@@ -183,22 +207,9 @@
 .skills-atlas__label-preview.anchor-end { transform: translate(-100%, -50%); text-align: right; }
 .skills-atlas__preview-node { position: relative; display: block; width: 44px; height: 44px; }
 .skills-atlas__preview-node .skills-atlas__square-preview { position: absolute; top: 50%; left: 50%; width: 15px; height: 15px; transform: translate(-50%, -50%); }
-.skills-atlas__caption-rail { position: absolute; z-index: 3; top: min(62vh, 44rem); right: 0; left: 0; height: 5rem; }
-.skills-atlas__caption { position: absolute; top: 0; display: grid; min-width: 0; min-height: 44px; justify-items: center; padding: .12rem .3rem .28rem; border: 0; color: #111; background: transparent; text-align: center; cursor: pointer; transition: left var(--carousel-transition, 650ms) cubic-bezier(.22, 1, .36, 1), width var(--carousel-transition, 650ms) cubic-bezier(.22, 1, .36, 1), opacity var(--carousel-transition, 650ms) ease, transform var(--carousel-transition, 650ms) cubic-bezier(.22, 1, .36, 1); }
-.skills-atlas__caption.neighbor-prev { left: 0; width: 22%; }
-.skills-atlas__caption.is-current { left: 22%; width: 56%; }
-.skills-atlas__caption.neighbor-next { left: 78%; width: 22%; }
-.skills-atlas__caption-title { display: inline-block; max-width: 100%; padding: .18em .38em; color: #111; background: color-mix(in srgb, var(--group-accent) 42%, white); font: 400 clamp(1rem, 1.55vw, 1.45rem)/1.05 var(--font-archivo), sans-serif; letter-spacing: -.025em; text-wrap: balance; transition: font-size var(--carousel-transition, 650ms) ease, letter-spacing var(--carousel-transition, 650ms) ease, background-color 180ms ease; }
-.skills-atlas__caption-title::after { content: none; }
-.skills-atlas__caption-description { display: block; margin: .25rem auto 0; color: #333; font: 500 .68rem/1.3 var(--font-geist-mono), monospace; text-wrap: balance; }
-.skills-atlas__caption.is-neighbor { opacity: .56; }
-.skills-atlas__caption.is-neighbor { transform: scale(.9); }
-.skills-atlas__caption.is-neighbor .skills-atlas__caption-description { font-size: .62rem; }
-.skills-atlas__caption.is-current .skills-atlas__caption-title { font-size: clamp(1.3rem, 2vw, 2rem); }
-.skills-atlas__caption:focus-visible { outline: 2px solid #000; outline-offset: 2px; }
 .skills-atlas__neighbor-hit { display: block; width: 100%; padding: 0; border: 0; color: inherit; background: transparent; text-align: center; cursor: pointer; }
 .skills-atlas__neighbor-hit:focus-visible { outline: 2px solid #000; outline-offset: 4px; }
-.skills-atlas__carousel-controls { position: absolute; z-index: 4; right: 50%; bottom: .2rem; display: flex; align-items: center; gap: .55rem; transform: translateX(50%); color: #111; font: 700 .68rem var(--font-geist-mono), monospace; white-space: nowrap; }
+.skills-atlas__carousel-controls { display: flex; align-items: center; gap: .55rem; margin-top: 1rem; color: #111; font: 700 .68rem var(--font-geist-mono), monospace; white-space: nowrap; }
 .skills-atlas__carousel-controls button { display: grid; width: 44px; height: 44px; place-items: center; border: 2px solid #000; color: #000; background: #fff; cursor: pointer; transition: background-color 120ms ease, transform 120ms ease; }
 .skills-atlas__carousel-controls button:hover { background: var(--accent-yellow); }
 .skills-atlas__carousel-controls button:disabled { opacity: .32; cursor: not-allowed; }
@@ -221,21 +232,15 @@
 .skills-atlas__pending { color: #333; }
 @media (max-width: 639px) {
   .skills-atlas__carousel { width: calc(100% + 2rem); margin-inline: -1rem; }
-  .skills-atlas__slide { transform: scale(.9); opacity: .42; }
+  .skills-atlas__heading-rail { width: calc(100% + 2rem); grid-template-columns: 20% 60% 20%; }
+  .skills-atlas__category { overflow-wrap: anywhere; font-size: .68rem; }
+  .skills-atlas__category-current h3 { font-size: 1.2rem; }
+  .skills-atlas__category-current p { font-size: .63rem; }
+  .skills-atlas__slide { transform: scale(.93); opacity: .42; }
   .skills-atlas__slide.is-active { transform: scale(1); opacity: 1; }
-  .skills-atlas__scene-wrap { height: min(46vh, 24rem); }
-  .skills-atlas__caption-rail { top: min(46vh, 24rem); }
-  .skills-atlas__caption.neighbor-prev { width: 30%; }
-  .skills-atlas__caption.is-current { left: 30%; width: 40%; }
-  .skills-atlas__caption.neighbor-next { left: 70%; width: 30%; }
-  .skills-atlas__caption { padding-inline: .12rem; }
-  .skills-atlas__caption-title { font-size: .88rem; }
-  .skills-atlas__caption.is-current .skills-atlas__caption-title { font-size: 1.2rem; }
-  .skills-atlas__caption.is-neighbor .skills-atlas__caption-title { font-size: .82rem; }
-  .skills-atlas__node-label, .skills-atlas__label-preview { max-width: 125px; font-size: 17px; }
+  .skills-atlas__scene-wrap { height: min(42vh, 22rem); }
+  .skills-atlas__node-label, .skills-atlas__label-preview { max-width: 95px; font-size: 13px; }
   .skills-atlas__square, .skills-atlas__square-preview { width: 23px; height: 23px; }
-  .skills-atlas__caption-description { max-width: 95%; font-size: .62rem; }
-  .skills-atlas__caption.is-neighbor .skills-atlas__caption-description { display: none; }
   .skills-atlas__carousel-controls { gap: .25rem; }
   .skills-atlas__carousel-controls button { width: 40px; height: 40px; }
   .skills-atlas__progress { width: 2.75rem; }
@@ -243,17 +248,14 @@
   .skills-atlas__evidence.is-open { transform: translateY(0); }
 }
 @media (min-width: 640px) and (max-width: 1023px) {
-  .skills-atlas__slide { transform: scale(.84); opacity: .4; }
+  .skills-atlas__heading-rail { grid-template-columns: 17% 66% 17%; }
+  .skills-atlas__slide { transform: scale(.93); opacity: .4; }
   .skills-atlas__slide.is-active { transform: scale(1); opacity: 1; }
-  .skills-atlas__scene-wrap { height: min(52vh, 34rem); }
-  .skills-atlas__caption-rail { top: min(52vh, 34rem); }
-  .skills-atlas__caption.neighbor-prev { width: 28%; }
-  .skills-atlas__caption.is-current { left: 28%; width: 44%; }
-  .skills-atlas__caption.neighbor-next { left: 72%; width: 28%; }
+  .skills-atlas__scene-wrap { height: min(44vh, 27rem); }
   .skills-atlas__node-label, .skills-atlas__label-preview { font-size: 17px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .skills-atlas__track, .skills-atlas__slide, .skills-atlas__caption, .skills-atlas__caption-title, .skills-atlas__caption-title::after, .skills-atlas__evidence { transition: none; }
+  .skills-atlas__track, .skills-atlas__slide, .skills-atlas__evidence { transition: none; }
   .skills-atlas__progress span { animation: none; transform: scaleX(0); }
 }
 

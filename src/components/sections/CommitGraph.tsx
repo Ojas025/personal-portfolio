@@ -32,7 +32,7 @@ const CommitGraph = ({ commits }: { commits?: RepoCommits }) => {
             />
 
             <div className="min-w-0 flex-1">
-              <p className="truncate font-mono text-sm font-bold text-black">
+              <p className="truncate font-mono text-sm text-black">
                 {c.message}
               </p>
               <p className="font-mono text-xs text-neutral-500">
@@ -44,7 +44,7 @@ const CommitGraph = ({ commits }: { commits?: RepoCommits }) => {
         ))}
       </ol>
 
-      <p className="mt-auto flex items-center gap-2 border-t-2 border-black pt-3 font-mono text-xs font-bold text-neutral-700">
+      <p className="mt-auto flex items-center gap-2 border-t-2 border-black pt-3 font-mono text-xs text-neutral-700">
         <FiGitCommit size={16} />
         {commits.total} commits total
       </p>

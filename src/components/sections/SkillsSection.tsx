@@ -89,7 +89,7 @@ const SkillsSection = () => {
   const pointerStart = useRef<{ x: number; y: number } | null>(null);
   const groupIndex = wrapGroupIndex(trackIndex - 2);
   const activeGroup = content.groups[groupIndex] ?? content.groups[0];
-  const slideRatio = viewportWidth < 640 ? 0.7 : viewportWidth < 1024 ? 0.7 : 0.58;
+  const slideRatio = viewportWidth < 640 ? 0.6 : viewportWidth < 1024 ? 0.66 : 0.56;
   const selected = content.nodes.find((node) => node.id === selectedId && node.groupId === activeGroup.id) ?? null;
   const evidence = useMemo(() => selected ? content.evidence.filter((item) => item.nodeId === selected.id) : [], [selected]);
 
@@ -274,9 +274,18 @@ const SkillsSection = () => {
   };
 
   return (
-    <section ref={sectionRef} id="skills" className={`skills-atlas relative flex min-h-dvh snap-start flex-col items-center overflow-hidden px-5 pb-4 pt-16 sm:h-dvh sm:px-10 sm:pt-14${reducedMotion ? " is-reduced-motion" : ""}`} aria-labelledby="skills-heading" style={{ "--group-accent": activeGroup.accent, "--carousel-transition": isSnappingTrack ? "0ms" : `${content.carousel.transitionMs}ms` } as React.CSSProperties}>
-      <div className="mx-auto mt-4 mb-8 flex w-full max-w-7xl justify-center sm:mb-10">
+    <section ref={sectionRef} id="skills" className={`skills-atlas relative flex min-h-dvh snap-start flex-col items-center justify-center overflow-hidden px-5 pb-8 pt-16 sm:px-10 sm:pt-14${reducedMotion ? " is-reduced-motion" : ""}`} aria-labelledby="skills-heading" style={{ "--group-accent": activeGroup.accent, "--carousel-transition": isSnappingTrack ? "0ms" : `${content.carousel.transitionMs}ms` } as React.CSSProperties}>
+      <div className="mx-auto mt-4 mb-16 flex w-full max-w-7xl justify-center sm:mb-20">
         <SelectionFrame rotate={-1} color="purple"><h2 id="skills-heading" className="px-3 py-1 font-display text-2xl leading-none sm:px-6 sm:py-2 sm:text-4xl lg:text-5xl">SKILLS.md</h2></SelectionFrame>
+      </div>
+
+      <div className="skills-atlas__heading-rail" role="group" aria-label="Previous, current, and next skill groups">
+        <button type="button" className="skills-atlas__category is-neighbor" style={{ "--group-accent": content.groups[wrapGroupIndex(groupIndex - 1)].accent } as React.CSSProperties} aria-label={`Show ${content.groups[wrapGroupIndex(groupIndex - 1)].title} constellation`} onClick={() => selectGroup(groupIndex - 1)}>{content.groups[wrapGroupIndex(groupIndex - 1)].title}</button>
+        <div className="skills-atlas__category-current" style={{ "--group-accent": activeGroup.accent } as React.CSSProperties}>
+          <h3>{activeGroup.title}</h3>
+          <p>Select a skill to see where I’ve used it.</p>
+        </div>
+        <button type="button" className="skills-atlas__category is-neighbor" style={{ "--group-accent": content.groups[wrapGroupIndex(groupIndex + 1)].accent } as React.CSSProperties} aria-label={`Show ${content.groups[wrapGroupIndex(groupIndex + 1)].title} constellation`} onClick={() => selectGroup(groupIndex + 1)}>{content.groups[wrapGroupIndex(groupIndex + 1)].title}</button>
       </div>
 
       <div className={`skills-atlas__carousel${isInteracting || !!selected || manualPause ? " is-paused" : ""}`} onPointerEnter={() => setInteracting(true)} onPointerLeave={() => setInteracting(false)} onFocusCapture={() => setInteracting(true)} onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setInteracting(false); }} onPointerDown={(event) => { pointerStart.current = { x: event.clientX, y: event.clientY }; keepPausedBriefly(); }} onPointerUp={onPointerUp} onPointerCancel={() => { pointerStart.current = null; }} aria-roledescription="carousel" aria-label="Skill constellations">
@@ -293,26 +302,6 @@ const SkillsSection = () => {
           })}
         </div>
 
-        <div className="skills-atlas__caption-rail" role="group" aria-label="Previous, current, and next skill groups">
-          <button type="button" className="skills-atlas__caption is-neighbor neighbor-prev" style={{ "--group-accent": content.groups[wrapGroupIndex(groupIndex - 1)].accent } as React.CSSProperties} aria-label={`Show ${content.groups[wrapGroupIndex(groupIndex - 1)].title} constellation`} onClick={() => selectGroup(groupIndex - 1)}>
-            <span className="skills-atlas__caption-title" role="heading" aria-level={3}>{content.groups[wrapGroupIndex(groupIndex - 1)].title}</span><span className="skills-atlas__caption-description">{content.groups[wrapGroupIndex(groupIndex - 1)].description}</span>
-          </button>
-          <button type="button" className="skills-atlas__caption is-current" style={{ "--group-accent": activeGroup.accent } as React.CSSProperties} aria-label={`Current group: ${activeGroup.title}`} aria-current="true" onClick={() => selectGroup(groupIndex)}>
-            <span className="skills-atlas__caption-title" role="heading" aria-level={3}>{activeGroup.title}</span><span className="skills-atlas__caption-description">{activeGroup.description}</span>
-          </button>
-          <button type="button" className="skills-atlas__caption is-neighbor neighbor-next" style={{ "--group-accent": content.groups[wrapGroupIndex(groupIndex + 1)].accent } as React.CSSProperties} aria-label={`Show ${content.groups[wrapGroupIndex(groupIndex + 1)].title} constellation`} onClick={() => selectGroup(groupIndex + 1)}>
-            <span className="skills-atlas__caption-title" role="heading" aria-level={3}>{content.groups[wrapGroupIndex(groupIndex + 1)].title}</span><span className="skills-atlas__caption-description">{content.groups[wrapGroupIndex(groupIndex + 1)].description}</span>
-          </button>
-        </div>
-
-        <div className="skills-atlas__carousel-controls">
-          <button type="button" onClick={() => selectGroup(groupIndex - 1)} aria-label="Previous constellation"><FiChevronLeft /></button>
-          <div className="skills-atlas__progress" aria-hidden="true"><span key={progressKey} style={{ animationDuration: `${autoplayInterval}ms`, animationPlayState: isInteracting || manualPause || !!selected || !isVisible || !isDocumentVisible || reducedMotion ? "paused" : "running" }} /></div>
-          <span>{String(groupIndex + 1).padStart(2, "0")} / {String(content.groups.length).padStart(2, "0")}</span>
-          <button type="button" aria-label={manualPause ? "Play automatic constellation navigation" : "Pause automatic constellation navigation"} aria-pressed={manualPause} onClick={() => { setManualPause((paused) => !paused); remainingTime.current = autoplayInterval; setProgressKey((key) => key + 1); }}>{manualPause ? <FiPlay /> : <FiPause />}</button>
-          <button type="button" onClick={() => selectGroup(groupIndex + 1)} aria-label="Next constellation"><FiChevronRight /></button>
-        </div>
-
         {selected && <aside className={`skills-atlas__evidence${isSheetOpen ? " is-open" : ""}`} aria-labelledby="skill-evidence-title" aria-live="polite">
           <button type="button" onClick={() => closeEvidence()} className="skills-atlas__close" aria-label="Close skill evidence"><FiX /></button>
           <p className="skills-atlas__evidence-kicker">SKILL EVIDENCE</p><h3 ref={evidenceHeadingRef} id="skill-evidence-title" tabIndex={-1}>{selected.label}</h3>
@@ -323,6 +312,15 @@ const SkillsSection = () => {
           </li>)}</ul> : <p className="skills-atlas__pending">Project evidence pending owner review.</p>}
         </aside>}
       </div>
+
+      <div className="skills-atlas__carousel-controls">
+        <button type="button" onClick={() => selectGroup(groupIndex - 1)} aria-label="Previous constellation"><FiChevronLeft /></button>
+        <div className="skills-atlas__progress" aria-hidden="true"><span key={progressKey} style={{ animationDuration: `${autoplayInterval}ms`, animationPlayState: isInteracting || manualPause || !!selected || !isVisible || !isDocumentVisible || reducedMotion ? "paused" : "running" }} /></div>
+        <span>{String(groupIndex + 1).padStart(2, "0")} / {String(content.groups.length).padStart(2, "0")}</span>
+        <button type="button" aria-label={manualPause ? "Play automatic constellation navigation" : "Pause automatic constellation navigation"} aria-pressed={manualPause} onClick={() => { setManualPause((paused) => !paused); remainingTime.current = autoplayInterval; setProgressKey((key) => key + 1); }}>{manualPause ? <FiPlay /> : <FiPause />}</button>
+        <button type="button" onClick={() => selectGroup(groupIndex + 1)} aria-label="Next constellation"><FiChevronRight /></button>
+      </div>
+
     </section>
   );
 };
