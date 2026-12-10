@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Archivo_Black, Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import ErrorBoundary from "@/components/ErrorBoundary";
-import MascotDock from "@/components/MascotDock";
 
 export const metadata: Metadata = {
   title: "Ojas Deshpande",

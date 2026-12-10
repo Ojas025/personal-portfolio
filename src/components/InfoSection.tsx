@@ -18,7 +18,7 @@ const InfoSection = ({ name, subheading }: InfoSectionProps) => {
 
         <SelectionFrame rotate={0.8} color="blue">
           <p className="w-max px-3 py-1 font-display text-xl leading-tight text-gray-400 select-none sm:px-5 sm:py-2 sm:text-4xl">
-            {"// " + subheading}
+            <span aria-hidden="true">{"//"}</span> {subheading}
           </p>
         </SelectionFrame>
       </div>
@@ -26,7 +26,7 @@ const InfoSection = ({ name, subheading }: InfoSectionProps) => {
       <aside aria-label="Current status" className="w-full min-w-0 max-w-sm border-2 border-black bg-white/80 p-2.5 shadow-[2px_2px_0_0_rgba(0,0,0,0.12)] sm:p-3 xl:mt-1 xl:ml-auto xl:w-[20rem] xl:flex-none">
         <div className="flex items-center gap-2 border-b border-black pb-2 font-mono text-[10px] leading-none sm:text-xs">
           <span className="font-bold">CURRENTLY</span>
-          <span className="text-neutral-500">// status.env</span>
+          <span className="text-neutral-500">{"// status.env"}</span>
           <span className="ml-auto flex items-center gap-1 text-[10px] text-[var(--accent-green)] sm:text-xs"><span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[var(--accent-green)]" />LIVE</span>
         </div>
         <dl className="mt-2 space-y-1.5 font-sans text-[11px] leading-snug text-neutral-800 sm:text-xs">

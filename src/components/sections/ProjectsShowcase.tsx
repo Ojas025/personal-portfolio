@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { FiChevronLeft, FiChevronRight, FiExternalLink, FiGitCommit, FiGithub, FiImage } from "react-icons/fi";
 import { PROJECTS, type Project } from "@/content/projects";
-import type { CommitsByProject } from "@/lib/github";
+import type { CommitsByProject, RepoCommits } from "@/lib/github";
 import { shouldHandleProjectNavigation } from "@/lib/project-navigation";
 import { moveProjectSlide } from "@/lib/project-slides";
 import { techIcon } from "@/lib/tech-icons";

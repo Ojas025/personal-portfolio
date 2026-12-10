@@ -37,7 +37,7 @@ const SECTIONS: { file: string; title: string; accent: "orange" | "blue" | "purp
 
 const AboutMe = ({ name, subheading, isInfo, onToggleInfo }: AboutMeProps) => {
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(false);
-  const [chartColor, setChartColor] = useState<"purple" | "green">("purple");
+  const chartColor = "purple" as const;
   const [activeIdx, setActiveIdx] = useState<number>(0);
   const scrollRef = useRef<HTMLElement | null>(null);
 

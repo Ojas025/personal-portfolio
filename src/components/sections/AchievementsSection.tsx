@@ -25,7 +25,7 @@ const AchievementsSection = () => {
             ][index]}`}
           >
             <p className="font-mono text-[10px] text-black/70 sm:text-xs">
-              {String(index + 1).padStart(2, "0")} <span aria-hidden="true">//</span> {achievement.category}
+              {String(index + 1).padStart(2, "0")} <span aria-hidden="true">{"//"}</span> {achievement.category}
             </p>
             <h3 className="mt-3 max-w-[18ch] font-display text-base leading-[0.98] text-black sm:mt-5 sm:text-2xl lg:text-3xl">
               {achievement.title}
